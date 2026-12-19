@@ -190,12 +190,12 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
       ...data.beds.map((bed) => ({
         id: bed.id,
         label: bed.name,
-        subtitle: bed.area || "Bed",
+        subtitle: bed.area || "Tempat perawatan",
         reservations: data.reservations.filter((r) => r.bed?.id === bed.id),
       })),
       {
         id: "unassigned",
-        label: "Belum ada bed",
+        label: "Belum ada tempat perawatan",
         subtitle: "Perlu konfirmasi",
         reservations: data.reservations.filter((r) => !r.bed),
       },
@@ -228,7 +228,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
       <PageHeader
         eyebrow="Operasional"
         title="Kalender"
-        description="Jadwal harian & mingguan per terapis/bed. Klik blok untuk detail, klik slot kosong untuk reservasi baru."
+        description="Jadwal harian & mingguan per terapis/tempat perawatan. Klik blok untuk detail, klik slot kosong untuk reservasi baru."
         actions={
           <Button onClick={() => openCreate(date, 9 * 60)}>
             <Plus className="h-4 w-4" /> Input Reservasi
@@ -289,7 +289,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
             <div className="flex rounded-md border border-line bg-bg p-0.5">
               {[
                 { id: "therapist", label: "Terapis" },
-                { id: "bed", label: "Bed" },
+                { id: "bed", label: "Tempat perawatan" },
               ].map((option) => (
                 <button
                   key={option.id}
@@ -309,10 +309,10 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface px-3 py-2 text-[10px] text-muted">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-warning/60 bg-warning-soft" /> Request Received</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-[#3c536e]/35 bg-[#eef2f7]" /> Payment Pending</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-success/35 bg-success-soft" /> Paid</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-line bg-[#f1eee8]" /> Service Complete</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-warning/60 bg-warning-soft" /> Menunggu Konfirmasi</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-[#3c536e]/35 bg-[#eef2f7]" /> Menunggu Pembayaran</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-success/35 bg-success-soft" /> Lunas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-line bg-[#f1eee8]" /> Layanan Selesai</span>
         <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5">
           <input
             type="checkbox"
@@ -327,9 +327,9 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           ["Reservasi", String(dayStats.total)],
-          ["Request Received", String(dayStats.requestReceived)],
-          ["Payment Pending", String(dayStats.paymentPending)],
-          ["Paid", String(dayStats.paid)],
+          ["Menunggu Konfirmasi", String(dayStats.requestReceived)],
+          ["Menunggu Pembayaran", String(dayStats.paymentPending)],
+          ["Lunas", String(dayStats.paid)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-md border border-line bg-surface px-3 py-2">
             <p className="text-[9px] font-semibold uppercase tracking-wider text-muted">{label}</p>
@@ -356,9 +356,9 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
                 <tr>
                   <Th>Waktu</Th>
                   <Th>Pelanggan</Th>
-                  <Th>Treatment</Th>
+                  <Th>Layanan</Th>
                   <Th>Terapis</Th>
-                  <Th>Bed</Th>
+                  <Th>Tempat perawatan</Th>
                   <Th>Status</Th>
                   <Th className="text-right">Total</Th>
                 </tr>
@@ -469,7 +469,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-[12px] font-semibold text-fg">{formatDateID(date)}</p>
             <p className="text-[10px] text-muted">
-              {dayReservations.length} reservasi · {dayStats.requestReceived} Request Received
+              {dayReservations.length} reservasi · {dayStats.requestReceived} Menunggu Konfirmasi
             </p>
           </div>
           <div className="overflow-auto" style={{ maxHeight: "calc(100vh - 370px)" }}>
@@ -484,7 +484,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
               </div>
               {dayColumns.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center p-10">
-                  <EmptyState icon={CalendarRange} title="Belum ada resource aktif" description="Tambahkan terapis atau bed terlebih dahulu." />
+                  <EmptyState icon={CalendarRange} title="Belum ada data aktif" description="Tambahkan terapis atau tempat perawatan terlebih dahulu." />
                 </div>
               ) : (
                 dayColumns.map((column, columnIndex) => {

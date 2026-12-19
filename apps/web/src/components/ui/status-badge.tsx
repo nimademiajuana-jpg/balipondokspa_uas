@@ -78,7 +78,7 @@ export function CustomerStatusBadge({ status, className }: { status: string; cla
   return (
     <Badge tone={confirmed ? "success" : "warning"} className={className}>
       {confirmed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <Clock className="h-3.5 w-3.5" aria-hidden />}
-      {confirmed ? "Confirm" : "Unconfirm"}
+      {confirmed ? t("Terkonfirmasi") : t("Menunggu Konfirmasi")}
     </Badge>
   );
 }
@@ -87,7 +87,7 @@ export function RescheduleBadge() {
   return (
     <Badge tone="info">
       <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-      {t("Rescheduled")}
+      {t("Dijadwalkan Ulang")}
     </Badge>
   );
 }

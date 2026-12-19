@@ -24,6 +24,7 @@ import { Badge, PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { ReservationDetailModal } from "@/components/admin/reservation-detail";
 import { CreateReservationModal } from "@/components/admin/create-reservation-modal";
 import { apiFetch, errorMessage } from "@/lib/api-client";
+import { PAYMENT_METHOD } from "@/lib/status";
 import type { CustomerDetail, CustomerSummary, Reservation } from "@/lib/types";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import {
@@ -140,7 +141,7 @@ export function CustomersPage() {
         method: "PATCH",
         body: JSON.stringify({ nationality }),
       });
-      toast.success("Nationality diperbarui.");
+      toast.success("Kewarganegaraan diperbarui.");
       setDetail((current) =>
         current
           ? {
@@ -176,7 +177,7 @@ export function CustomersPage() {
       <PageHeader
         eyebrow="Relasi pelanggan"
         title="Pelanggan"
-        description="Satu riwayat terpusat untuk member dan tamu: reservasi, treatment, pembayaran, dan catatan admin."
+        description="Satu riwayat terpusat untuk member dan tamu: reservasi, layanan, pembayaran, dan catatan admin."
         actions={
           <Button
             onClick={() => setCreating(true)}
@@ -345,7 +346,7 @@ export function CustomersPage() {
 
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                   <div className="w-full max-w-xs">
-                    <Field label="Nationality" htmlFor="customer-nationality">
+                    <Field label="Kewarganegaraan" htmlFor="customer-nationality">
                       <Select
                         id="customer-nationality"
                         value={nationality}
@@ -370,7 +371,7 @@ export function CustomersPage() {
                       Simpan
                     </Button>
                   ) : (
-                    <p className="pb-2 text-[10px] text-muted">Tamu tanpa akun — nationality belum tersedia.</p>
+                    <p className="pb-2 text-[10px] text-muted">Tamu tanpa akun — kewarganegaraan belum tersedia.</p>
                   )}
                 </div>
               </div>
@@ -436,7 +437,7 @@ export function CustomersPage() {
                       {detail.payments.map((payment) => (
                         <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                           <div>
-                            <p className="text-[12px] font-medium text-fg">{rupiah(payment.amount)} · {payment.method}</p>
+                            <p className="text-[12px] font-medium text-fg">{rupiah(payment.amount)} · {PAYMENT_METHOD[payment.method] ?? payment.method}</p>
                             <p className="text-[10px] text-muted">{payment.reservation.code} · {payment.reservation.service} · {formatShortDateID(payment.reservation.date)}</p>
                           </div>
                           <div className="text-right">

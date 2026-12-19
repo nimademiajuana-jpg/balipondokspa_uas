@@ -42,7 +42,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/terapis", label: "Terapis & Jadwal", icon: Users },
       { href: "/admin/layanan", label: "Layanan & Paket", icon: Flower2 },
-      { href: "/admin/bed", label: "Bed", icon: BedDouble },
+      { href: "/admin/bed", label: "Tempat perawatan", icon: BedDouble },
       { href: "/admin/pelanggan", label: "Pelanggan", icon: UserRound },
     ],
   },

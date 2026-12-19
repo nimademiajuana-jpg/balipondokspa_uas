@@ -122,7 +122,7 @@ export function RegisterForm() {
       return;
     }
     if (!nationality) {
-      setError("Pilih nationality terlebih dahulu.");
+      setError("Pilih kewarganegaraan terlebih dahulu.");
       return;
     }
     setLoading(true);
@@ -157,7 +157,7 @@ export function RegisterForm() {
       <Field label="No. telepon / WhatsApp" htmlFor="phone" required>
         <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
       </Field>
-      <Field label="Nationality" htmlFor="nationality" required hint="Dipakai untuk data laporan kunjungan tamu.">
+      <Field label="Kewarganegaraan" htmlFor="nationality" required hint="Dipakai untuk data laporan kunjungan tamu.">
         <Select id="nationality" value={nationality} onChange={(e) => setNationality(e.target.value)} required>
           <option value="">Pilih negara</option>
           {COUNTRY_NAMES.map((country) => (

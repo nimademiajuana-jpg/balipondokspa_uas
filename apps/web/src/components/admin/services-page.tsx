@@ -70,7 +70,7 @@ export function ServicesPage() {
         actions={<Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Tambah layanan</Button>}
       />
 
-      <AdminCard title={`Daftar layanan (${services.length})`} description="Durasi menentukan lama terapis dan bed terpakai." bodyClassName="px-0 py-0 sm:px-0">
+      <AdminCard title={`Daftar layanan (${services.length})`} description="Durasi menentukan lama terapis dan tempat perawatan terpakai." bodyClassName="px-0 py-0 sm:px-0">
         {error ? <div className="p-4"><ErrorState message={error} onRetry={load} /></div> : null}
         {loading ? (
           <div className="space-y-2 p-4">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-11 rounded" />)}</div>

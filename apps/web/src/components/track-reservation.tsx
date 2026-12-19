@@ -34,13 +34,13 @@ function ConfirmationNotice({
     return (
       <div className="border-b border-success/25 bg-success-soft/60 px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 text-[13px] font-semibold text-success">
-          <CheckCircle2 className="h-4 w-4" /> Confirm
+          <CheckCircle2 className="h-4 w-4" /> Terkonfirmasi
         </p>
         <p className="mt-1 text-[12px] leading-relaxed text-success/90">
           Reservasi Anda sudah dikonfirmasi admin untuk {formatDateID(reservation.date)},{" "}
           {minutesToHHMM(reservation.startMinute)}–{minutesToHHMM(reservation.endMinute)} WITA.
           Terapis: {reservation.therapists.map((t) => t.therapist.name).join(", ") || "akan ditetapkan"}.
-          Bed: {reservation.bed?.name ?? "akan ditetapkan"}.
+          Tempat perawatan: {reservation.bed?.name ?? "akan ditetapkan"}.
         </p>
         <p className="mt-1 text-[11px] text-success/80">Datang sekitar 10 menit sebelum jadwal.</p>
         {contactLine}
@@ -52,12 +52,12 @@ function ConfirmationNotice({
   return (
     <div className="border-b border-warning/30 bg-warning-soft/60 px-5 py-4 sm:px-6">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-[#6f5310]">
-        <Clock className="h-4 w-4" /> Unconfirm
+        <Clock className="h-4 w-4" /> Menunggu Konfirmasi
       </p>
       <p className="mt-1 text-[12px] leading-relaxed text-[#6f5310]/90">
         {reason
           ? `Reservasi belum dapat dikonfirmasi. Alasan: ${reason}`
-          : "Reservasi Anda belum dikonfirmasi admin. Admin akan memeriksa ketersediaan terapis dan bed, lalu memperbarui status."}
+          : "Reservasi Anda belum dikonfirmasi admin. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status."}
       </p>
       {contactLine}
     </div>
@@ -213,7 +213,7 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
                 )}
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted">Bed</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted">Tempat perawatan</p>
                 <p className="mt-1 text-sm text-fg">
                   {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "Belum ditetapkan"}
                 </p>
@@ -223,7 +223,7 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
 
           <div className="flex items-start gap-2 border-t border-line px-5 py-3 text-[11px] leading-relaxed text-muted sm:px-6">
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
-            Perubahan atau pembatalan: hubungi admin. Batas pembatalan X jam masih TBD.
+            Perubahan atau pembatalan: hubungi admin.
           </div>
         </div>
       ) : null}

@@ -108,22 +108,22 @@ const EMPTY_FILTERS: Filters = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  REQUEST_RECEIVED: "Request Received",
-  PAYMENT_PENDING: "Payment Pending",
-  PAID: "Paid",
-  SERVICE_COMPLETE: "Service Complete",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
+  REQUEST_RECEIVED: "Menunggu Konfirmasi",
+  PAYMENT_PENDING: "Menunggu Pembayaran",
+  PAID: "Lunas",
+  SERVICE_COMPLETE: "Layanan Selesai",
+  REJECTED: "Ditolak",
+  CANCELLED: "Dibatalkan",
 };
 
 const STATUS_OPTIONS = [
   ["ALL", "Semua status"],
-  ["REQUEST_RECEIVED", "Request Received"],
-  ["PAYMENT_PENDING", "Payment Pending"],
-  ["PAID", "Paid"],
-  ["SERVICE_COMPLETE", "Service Complete"],
-  ["REJECTED", "Rejected"],
-  ["CANCELLED", "Cancelled"],
+  ["REQUEST_RECEIVED", "Menunggu Konfirmasi"],
+  ["PAYMENT_PENDING", "Menunggu Pembayaran"],
+  ["PAID", "Lunas"],
+  ["SERVICE_COMPLETE", "Layanan Selesai"],
+  ["REJECTED", "Ditolak"],
+  ["CANCELLED", "Dibatalkan"],
 ] as const;
 
 const METHOD_LABEL: Record<string, string> = {
@@ -342,8 +342,8 @@ export function ReportsPage() {
               className="h-9 py-1 text-[12px]"
             >
               <option value="ALL">Semua pembayaran</option>
-              <option value="PAID">Paid</option>
-              <option value="UNPAID">Unpaid</option>
+              <option value="PAID">Lunas</option>
+              <option value="UNPAID">Belum Dibayar</option>
             </Select>
           </Field>
           <Field label="Dari tanggal" htmlFor="rf-from">
@@ -405,7 +405,7 @@ export function ReportsPage() {
             <StatCard
               label="Total reservasi"
               value={data.summary.totalReservations}
-              hint={`${data.summary.completed} service complete · ${data.summary.cancelled} batal/ditolak`}
+              hint={`${data.summary.completed} layanan selesai · ${data.summary.cancelled} batal/ditolak`}
               icon={ReceiptText}
             />
             <StatCard
@@ -466,9 +466,9 @@ export function ReportsPage() {
                 <thead>
                   <tr>
                     <Th>Kode reservasi</Th>
-                    <Th>Tanggal treatment</Th>
+                    <Th>Tanggal layanan</Th>
                     <Th>Nama pelanggan</Th>
-                    <Th>Package / treatment</Th>
+                    <Th>Layanan / paket</Th>
                     <Th className="text-center">Jumlah orang</Th>
                     <Th className="text-right">Total tagihan</Th>
                     <Th className="text-right">Jumlah dibayar</Th>
@@ -489,7 +489,7 @@ export function ReportsPage() {
                       <Td>
                         <p className="text-[12px] text-fg">{booking.serviceName}</p>
                         <p className="mt-0.5 text-[10px] text-muted">
-                          {booking.durationMinutes} mnt · {booking.serviceCategory === "PACKAGE" ? "Paket" : "Layanan"}
+                          {booking.durationMinutes} menit · {booking.serviceCategory === "PACKAGE" ? "Paket" : "Layanan"}
                         </p>
                       </Td>
                       <Td className="tabular text-center text-[12px] text-fg">{booking.guests}</Td>
@@ -499,7 +499,7 @@ export function ReportsPage() {
                         {booking.method ? METHOD_LABEL[booking.method] ?? booking.method : <span className="text-muted">—</span>}
                       </Td>
                       <Td className="max-w-[170px] text-[11px] text-fg">
-                        {booking.therapists || <span className="text-muted">Belum ditetapkan</span>}
+                        {booking.therapists || <span className="text-muted">Belum ditugaskan</span>}
                       </Td>
                       <Td>
                         <div className="flex flex-col items-start gap-1">
@@ -537,7 +537,7 @@ export function ReportsPage() {
               action={
                 highestReservationDay && highestReservationDay.reservations > 0 ? (
                   <Badge tone="warning">
-                    Tertinggi · {formatShortDateID(highestReservationDay.date)} · {highestReservationDay.reservations} booking
+                    Tertinggi · {formatShortDateID(highestReservationDay.date)} · {highestReservationDay.reservations} reservasi
                   </Badge>
                 ) : null
               }
@@ -621,14 +621,14 @@ export function ReportsPage() {
                 )}
               </AdminCard>
 
-              <AdminCard title="Nationality tamu" description="Dari reservasi aktif pada filter ini" bodyClassName="px-0 py-0 sm:px-0">
+              <AdminCard title="Kewarganegaraan tamu" description="Dari reservasi aktif pada filter ini" bodyClassName="px-0 py-0 sm:px-0">
                 {data.nationalities.length === 0 ? (
-                  <EmptyState title="Belum ada data nationality" description="Nationality terisi saat tamu mendaftar akun atau mengisi data reservasi." />
+                  <EmptyState title="Belum ada data kewarganegaraan" description="Kewarganegaraan terisi saat tamu mendaftar akun atau mengisi data reservasi." />
                 ) : (
                   <TableShell tableClassName="min-w-[320px]">
                     <thead>
                       <tr>
-                        <Th>Nationality</Th>
+                        <Th>Kewarganegaraan</Th>
                         <Th className="text-right">Tamu</Th>
                       </tr>
                     </thead>

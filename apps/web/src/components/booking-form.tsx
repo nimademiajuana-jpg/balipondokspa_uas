@@ -168,7 +168,7 @@ export function BookingForm({
     const contactErrors: Record<string, string> = {};
     if (name.trim().length < 2) contactErrors.name = "Nama minimal 2 karakter.";
     if (phone.replace(/\D/g, "").length < 8) contactErrors.phone = "Nomor WhatsApp minimal 8 digit.";
-    if (!nationality.trim()) contactErrors.nationality = "Pilih nationality.";
+    if (!nationality.trim()) contactErrors.nationality = "Pilih kewarganegaraan.";
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) contactErrors.email = "Format email tidak valid.";
     if (Object.keys(contactErrors).length > 0) {
       setFieldErrors((prev) => ({ ...prev, ...contactErrors }));
@@ -192,7 +192,7 @@ export function BookingForm({
           notes: notes.trim(),
         }),
       });
-      toast.success("Permintaan berhasil dikirim dan menunggu konfirmasi Admin.");
+      toast.success("Permintaan berhasil dikirim dan menunggu konfirmasi admin.");
       router.push(
         `/reservasi/sukses?code=${encodeURIComponent(response.reservation.code)}&phone=${encodeURIComponent(phone.trim())}`,
       );
@@ -509,7 +509,7 @@ export function BookingForm({
                   <Field label="Email (opsional)" htmlFor="email" error={fieldErrors.email}>
                     <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" />
                   </Field>
-                  <Field label="Nationality" htmlFor="nationality" required error={fieldErrors.nationality}>
+                  <Field label="Kewarganegaraan" htmlFor="nationality" required error={fieldErrors.nationality}>
                     <Select id="nationality" value={nationality} onChange={(e) => setNationality(e.target.value)} required>
                       <option value="">Pilih negara</option>
                       {COUNTRY_NAMES.map((country) => (
@@ -523,7 +523,7 @@ export function BookingForm({
               {user ? (
                 <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
                   <UserRound className="h-3.5 w-3.5" />
-                  Nama dan nationality dapat diperbarui di{" "}
+                  Nama dan kewarganegaraan dapat diperbarui di{" "}
                   <Link href="/akun" className="font-semibold text-brand hover:underline">halaman akun</Link>.
                 </p>
               ) : (
@@ -596,7 +596,7 @@ export function BookingForm({
           <div className="space-y-2.5 border-t border-line bg-bg/40 px-5 py-4">
             <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
-              Status awal Unconfirm. Admin menetapkan terapis dan bed.
+              Status awal Menunggu Konfirmasi. Admin menetapkan terapis dan tempat perawatan.
             </p>
             <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
@@ -609,8 +609,8 @@ export function BookingForm({
           </div>
         </div>
         {settings.cancellationCutoffHours == null ? (
-          <p className="mt-3 rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-[10px] leading-relaxed text-[#6f5310]">
-            Kebijakan pembatalan (X jam) belum ditetapkan pemilik spa. Hubungi admin untuk perubahan jadwal.
+          <p className="mt-3 rounded-md border border-line bg-bg px-3 py-2 text-[10px] leading-relaxed text-muted">
+            Untuk perubahan atau pembatalan, hubungi admin.
           </p>
         ) : null}
       </aside>

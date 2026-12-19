@@ -31,12 +31,12 @@ type ListResponse = {
 
 const STATUS_OPTIONS = [
   ["ALL", "Semua status"],
-  ["REQUEST_RECEIVED", "Request Received"],
-  ["PAYMENT_PENDING", "Payment Pending"],
-  ["PAID", "Paid"],
-  ["SERVICE_COMPLETE", "Service Complete"],
-  ["REJECTED", "Rejected"],
-  ["CANCELLED", "Cancelled"],
+  ["REQUEST_RECEIVED", "Menunggu Konfirmasi"],
+  ["PAYMENT_PENDING", "Menunggu Pembayaran"],
+  ["PAID", "Lunas"],
+  ["SERVICE_COMPLETE", "Layanan Selesai"],
+  ["REJECTED", "Ditolak"],
+  ["CANCELLED", "Dibatalkan"],
 ] as const;
 
 export function ReservationsPage({ initialSearch = "" }: { initialSearch?: string }) {
@@ -109,7 +109,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
       <PageHeader
         eyebrow="Operasional"
         title="Reservasi"
-        description="Kelola permintaan booking, konfirmasi admin, pembayaran, penugasan terapis & bed, dan penyelesaian layanan."
+        description="Kelola permintaan reservasi, konfirmasi admin, pembayaran, penugasan terapis & tempat perawatan, dan penyelesaian layanan."
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" /> Input Reservasi
@@ -119,12 +119,12 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          ["REQUEST_RECEIVED", "Request Received", "border-warning/30 bg-warning-soft text-[#6f5310]"],
-          ["PAYMENT_PENDING", "Payment Pending", "border-[#3c536e]/25 bg-[#eef2f7] text-[#33485e]"],
-          ["PAID", "Paid", "border-success/25 bg-success-soft text-success"],
-          ["SERVICE_COMPLETE", "Service Complete", "border-line bg-[#f1eee8] text-muted"],
-          ["REJECTED", "Rejected", "border-danger/20 bg-danger-soft text-danger"],
-          ["CANCELLED", "Cancelled", "border-danger/20 bg-danger-soft text-danger"],
+          ["REQUEST_RECEIVED", "Menunggu Konfirmasi", "border-warning/30 bg-warning-soft text-[#6f5310]"],
+          ["PAYMENT_PENDING", "Menunggu Pembayaran", "border-[#3c536e]/25 bg-[#eef2f7] text-[#33485e]"],
+          ["PAID", "Lunas", "border-success/25 bg-success-soft text-success"],
+          ["SERVICE_COMPLETE", "Layanan Selesai", "border-line bg-[#f1eee8] text-muted"],
+          ["REJECTED", "Ditolak", "border-danger/20 bg-danger-soft text-danger"],
+          ["CANCELLED", "Dibatalkan", "border-danger/20 bg-danger-soft text-danger"],
         ].map(([key, label, className]) => (
           <div key={key} className={`rounded-md border px-3 py-2 ${className}`}>
             <p className="tabular text-lg font-semibold leading-none">{counts[key] ?? 0}</p>
@@ -149,7 +149,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
             <Select
               value={workflow}
               onChange={(e) => setWorkflow(e.target.value)}
-              aria-label="Filter workflow"
+              aria-label="Filter status"
               className="min-w-[170px]"
             >
               {STATUS_OPTIONS.map(([value, label]) => (
@@ -202,7 +202,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
                 <Th>Pelanggan</Th>
                 <Th>Layanan</Th>
                 <Th>Jadwal</Th>
-                <Th>Bed</Th>
+                <Th>Tempat perawatan</Th>
                 <Th>Status</Th>
               </tr>
             </thead>
@@ -227,7 +227,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
                   </Td>
                   <Td>
                     <p className="text-fg">{reservation.service.name}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">{reservation.service.durationMinutes} mnt · {reservation.requiredTherapists} terapis</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{reservation.service.durationMinutes} menit · {reservation.requiredTherapists} terapis</p>
                   </Td>
                   <Td>
                     <p className="text-fg">{formatDateID(reservation.date)}</p>

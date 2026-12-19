@@ -29,11 +29,11 @@ export function hhmmToMinutes(value: string) {
 
 export function durationLabel(minutes: number) {
   const english = currentLang() === "en";
-  if (minutes < 60) return english ? `${minutes} min` : `${minutes} mnt`;
+  if (minutes < 60) return english ? `${minutes} min` : `${minutes} menit`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   if (english) return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
-  return m === 0 ? `${h} jam` : `${h} jam ${m} mnt`;
+  return m === 0 ? `${h} jam` : `${h} jam ${m} menit`;
 }
 
 export function formatDateID(dateStr: string) {

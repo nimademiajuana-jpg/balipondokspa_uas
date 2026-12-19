@@ -59,7 +59,7 @@ export function SettingsPage() {
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (!cutoffTbd && (cutoffHours === "" || Number(cutoffHours) < 0)) {
-      toast.error("Isi jumlah jam batas pembatalan, atau tandai sebagai TBD.");
+      toast.error("Isi jumlah jam batas pembatalan, atau centang \"Belum diatur\".");
       return;
     }
     setSaving(true);
@@ -137,10 +137,10 @@ export function SettingsPage() {
               </div>
             </AdminCard>
 
-            <AdminCard title="Kebijakan pembatalan" description="Nilai X jam belum ditetapkan pada PRD (DEC-004).">
+            <AdminCard title="Kebijakan pembatalan" description="Batas waktu pembatalan otomatis. Jika belum diatur, tidak ada batas otomatis.">
               <Checkbox
-                label="Masih TBD — jangan terapkan batas otomatis"
-                description="Saat TBD, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai dan selama belum lunas."
+                label="Belum diatur — tanpa batas otomatis"
+                description="Bila aktif, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai selama belum lunas."
                 checked={cutoffTbd}
                 onChange={(e) => setCutoffTbd(e.target.checked)}
               />
@@ -158,7 +158,7 @@ export function SettingsPage() {
                     />
                   </Field>
                   <p className="mt-1.5 text-[11px] text-muted">
-                    Nilai ini akan menggantikan status TBD. Pastikan sudah disetujui pemilik spa.
+                    Nilai ini berlaku setelah disimpan.
                   </p>
                 </div>
               ) : null}
@@ -190,10 +190,10 @@ export function SettingsPage() {
                   <span><strong className="text-fg">Auth:</strong> sesi lokal (bcrypt + cookie HttpOnly). Clerk v6 belum aktif karena kredensial belum tersedia.</span>
                 </p>
                 <p className="flex items-start gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  <span><strong className="text-fg">Notifikasi:</strong> in-app aktif untuk admin dan member. WhatsApp/SMS/email belum dikonfigurasi.</span>
+                  <span><strong className="text-fg">Notifikasi:</strong> notifikasi dalam aplikasi aktif untuk admin dan member. WhatsApp/SMS/email belum dikonfigurasi.</span>
                 </p>
                 <p className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  <span><strong className="text-fg">Pembayaran:</strong> hanya pencatatan di lokasi. Tidak ada payment gateway.</span>
+                  <span><strong className="text-fg">Pembayaran:</strong> hanya pencatatan di lokasi. Tidak ada pembayaran online.</span>
                 </p>
               </div>
             </AdminCard>
@@ -201,7 +201,7 @@ export function SettingsPage() {
             <AdminCard title="Catatan operasional">
               <ul className="space-y-2 text-[12px] leading-relaxed text-muted">
                 <li>Reservasi baru selalu berstatus Menunggu Konfirmasi.</li>
-                <li>Penentuan terapis dan bed dilakukan admin.</li>
+                <li>Penentuan terapis dan tempat perawatan dilakukan admin.</li>
                 <li>Reservasi ditolak/dibatalkan tidak memblokir jadwal.</li>
                 <li>Treatment empat tangan membutuhkan dua terapis.</li>
                 <li>Backup database: hentikan layanan, salin folder <code className="rounded bg-bg px-1">.runtime/pgdata</code>.</li>

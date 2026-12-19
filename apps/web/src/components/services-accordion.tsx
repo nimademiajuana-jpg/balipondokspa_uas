@@ -68,97 +68,148 @@ function groupServices(services: Service[]): Group[] {
 
 export function ServicesAccordion({ services }: { services: Service[] }) {
   const groups = useMemo(() => groupServices(services), [services]);
-  const [open, setOpen] = useState<string | null>(null);
+  // Kelompok pertama terbuka secara bawaan agar pelanggan langsung melihat
+  // daftar treatment; tombol kategori di bawah bisa membuka kelompok lain.
+  const [open, setOpen] = useState<string | null>(() => groups[0]?.id ?? null);
+
+  if (groups.length === 0) {
+    return (
+      <p className="rounded-md border border-line bg-surface px-4 py-6 text-sm text-muted">
+        {t("Belum ada layanan aktif. Admin dapat menambahkannya dari dashboard.")}
+      </p>
+    );
+  }
 
   return (
-    <div className="grid items-start gap-3 sm:grid-cols-2">
-      {groups.map((group) => {
-        const expanded = open === group.id;
-        return (
-          <section
-            key={group.id}
-            className={cn(
-              "overflow-hidden rounded-lg border bg-surface transition-colors",
-              expanded ? "border-brand/40 shadow-sm" : "border-line hover:border-line-strong",
-            )}
-          >
+    <div>
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Kategori layanan")}>
+        {groups.map((group) => {
+          const expanded = open === group.id;
+          return (
             <button
+              key={group.id}
               type="button"
-              onClick={() => setOpen(expanded ? null : group.id)}
-              aria-expanded={expanded}
-              className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5"
-            >
-              <span
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors",
-                  expanded ? "border-accent/40 bg-accent-soft text-brand" : "border-line bg-bg text-brand",
-                )}
-              >
-                <group.icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-serif text-[17px] font-semibold leading-tight text-fg">
-                  {t(group.title)}
-                </span>
-                <span className="mt-0.5 block text-[11px] text-muted">
-                  {t(group.subtitle)} · {`${group.services.length} ${t("layanan")}`}
-                </span>
-              </span>
-              <ChevronDown
-                className={cn(
-                  "h-4 w-4 shrink-0 text-muted transition-transform duration-300",
-                  expanded ? "rotate-180 text-brand" : "",
-                )}
-                aria-hidden
-              />
-            </button>
-
-            <div
+              onClick={() => setOpen(group.id)}
+              aria-pressed={expanded}
               className={cn(
-                "grid transition-all duration-300 ease-out",
-                expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                expanded
+                  ? "border-brand bg-brand text-white"
+                  : "border-line bg-surface text-muted hover:border-brand/40 hover:text-brand",
               )}
             >
-              <div className="overflow-hidden">
-                <div className="border-t border-line">
-                  {group.services.map((service) => (
-                    <article key={service.id} className="border-b border-line last:border-b-0">
-                      <div className="px-4 py-4 sm:px-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h3 className="font-sans text-[13px] font-semibold text-fg">{service.name}</h3>
-                            <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                              {serviceDescription(service)}
+              <group.icon className="h-3.5 w-3.5" aria-hidden />
+              {t(group.title)}
+              <span className={cn("tabular text-[10px] font-normal", expanded ? "text-white/70" : "text-muted/80")}>
+                {group.services.length}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid items-start gap-3 sm:grid-cols-2">
+        {groups.map((group) => {
+          const expanded = open === group.id;
+          return (
+            <section
+              key={group.id}
+              id={`layanan-${group.id}`}
+              className={cn(
+                "scroll-mt-28 overflow-hidden rounded-lg border bg-surface transition-colors",
+                expanded ? "border-brand/40 shadow-sm" : "border-line hover:border-line-strong",
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => setOpen(expanded ? null : group.id)}
+                aria-expanded={expanded}
+                className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5"
+              >
+                <span
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors",
+                    expanded ? "border-accent/40 bg-accent-soft text-brand" : "border-line bg-bg text-brand",
+                  )}
+                >
+                  <group.icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-serif text-[17px] font-semibold leading-tight text-fg">
+                    {t(group.title)}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-muted">
+                    {t(group.subtitle)} · {`${group.services.length} ${t("layanan")}`}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-muted transition-transform duration-300",
+                    expanded ? "rotate-180 text-brand" : "",
+                  )}
+                  aria-hidden
+                />
+              </button>
+
+              <div
+                className={cn(
+                  "grid transition-all duration-300 ease-out",
+                  expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                )}
+              >
+                <div className="overflow-hidden">
+                  <div className="border-t border-line">
+                    {group.services.map((service) => (
+                      <article
+                        key={service.id}
+                        className="border-b border-line transition-colors last:border-b-0 hover:bg-bg/60"
+                      >
+                        <div className="px-4 py-4 sm:px-5">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-sans text-[14px] font-semibold text-fg">{service.name}</h3>
+                                {service.category === "PACKAGE" ? (
+                                  <span className="rounded border border-accent/30 bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-brand">
+                                    {t("Paket")}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                                {serviceDescription(service)}
+                              </p>
+                            </div>
+                            <p className="tabular shrink-0 text-right">
+                              <span className="block text-[15px] font-semibold text-fg">{rupiah(service.price)}</span>
+                              <span className="block text-[10px] font-normal text-muted">{t("per orang")}</span>
                             </p>
                           </div>
-                          <p className="tabular shrink-0 text-right text-[13px] font-semibold text-fg">
-                            {rupiah(service.price)}
-                            <span className="block text-[9px] font-normal text-muted">{t("per orang")}</span>
-                          </p>
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                              <Clock className="h-3.5 w-3.5 text-brand" aria-hidden />
+                              {durationLabel(service.durationMinutes)}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                              <Users className="h-3.5 w-3.5 text-brand" aria-hidden />
+                              {`${service.requiredTherapists} ${t("terapis")}`}
+                            </span>
+                            <Link
+                              href={`/reservasi?service=${service.id}`}
+                              className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark"
+                            >
+                              {t("Pilih layanan")} <ArrowRight className="h-3 w-3" aria-hidden />
+                            </Link>
+                          </div>
                         </div>
-                        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-3 w-3" /> {durationLabel(service.durationMinutes)}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <Users className="h-3 w-3" /> {`${service.requiredTherapists} ${t("terapis")}`}
-                          </span>
-                          <Link
-                            href={`/reservasi?service=${service.id}`}
-                            className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-brand hover:underline"
-                          >
-                            {t("Pilih layanan")} <ArrowRight className="h-3 w-3" />
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

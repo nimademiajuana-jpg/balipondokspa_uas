@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · Bali Pondok Spa",
   },
   description:
-    "Reservasi perawatan Bali Pondok Spa Ubud secara online. Pilih treatment, tanggal, dan waktu; admin mengonfirmasi terapis dan bed untuk Anda.",
+    "Reservasi perawatan Bali Pondok Spa Ubud secara online. Pilih treatment, tanggal, dan waktu; admin mengonfirmasi terapis dan tempat perawatan untuk Anda.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

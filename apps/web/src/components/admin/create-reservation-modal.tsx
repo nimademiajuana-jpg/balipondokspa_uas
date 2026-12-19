@@ -129,7 +129,7 @@ export function CreateReservationModal({
         <Field label="Treatment" htmlFor="cr-service" required>
           <Select id="cr-service" value={serviceId} onChange={(e) => setServiceId(e.target.value)} required>
             {services.map((s) => (
-              <option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} mnt</option>
+              <option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} menit</option>
             ))}
           </Select>
         </Field>

@@ -41,7 +41,9 @@ export function AutoTranslate() {
       { re: /^Menampilkan (\d+)–(\d+) dari (\d+)$/, replace: (m) => `Showing ${m[1]}–${m[2]} of ${m[3]}` },
       { re: /^Halaman (\d+) \/ (\d+)$/, replace: (m) => `Page ${m[1]} / ${m[2]}` },
       { re: /^(\d+) menunggu · (\d+) dikonfirmasi$/, replace: (m) => `${m[1]} pending · ${m[2]} confirmed` },
-      { re: /^(\d+) dari (\d+) bed terpakai$/, replace: (m) => `${m[1]} of ${m[2]} beds in use` },
+      { re: /^(\d+) dari (\d+) tempat perawatan terpakai$/, replace: (m) => `${m[1]} of ${m[2]} treatment rooms in use` },
+      { re: /^(\d+) dari (\d+) tempat perawatan tersedia$/, replace: (m) => `${m[1]} of ${m[2]} treatment rooms available` },
+      { re: /^(\d+) dari (\d+) tempat perawatan$/, replace: (m) => `${m[1]} of ${m[2]} treatment rooms` },
       { re: /^Saat ini ([\d:.]+) WITA$/, replace: (m) => `Now ${m[1]} WITA` },
       { re: /^(\d+) terapis aktif$/, replace: (m) => `${m[1]} active therapists` },
       { re: /^(\d+) member · (\d+) tamu tanpa akun$/, replace: (m) => `${m[1]} members · ${m[2]} guests without accounts` },
@@ -51,7 +53,12 @@ export function AutoTranslate() {
       { re: /^(\d+) transaksi lunas tercatat$/, replace: (m) => `${m[1]} paid transactions recorded` },
       { re: /^(\d+) reservasi aktif, termasuk yang belum lunas$/, replace: (m) => `${m[1]} active bookings, including unpaid` },
       { re: /^(\d+) reservasi aktif menunggu pembayaran$/, replace: (m) => `${m[1]} active bookings awaiting payment` },
-      { re: /^(\d+) service complete · (\d+) batal\/ditolak$/, replace: (m) => `${m[1]} service complete · ${m[2]} cancelled/rejected` },
+      { re: /^(\d+) layanan selesai · (\d+) batal\/ditolak$/, replace: (m) => `${m[1]} services completed · ${m[2]} cancelled/rejected` },
+      { re: /^Ringkasan (\d+) tempat perawatan aktif$/, replace: (m) => `Summary of ${m[1]} active treatment rooms` },
+      { re: /^(\d+) reservasi · (\d+) Menunggu Konfirmasi$/, replace: (m) => `${m[1]} bookings · ${m[2]} pending confirmation` },
+      { re: /^Daftar tempat perawatan \((\d+)\)$/, replace: (m) => `Treatment room list (${m[1]})` },
+      { re: /^Lunas \((\d+)\)$/, replace: (m) => `Paid (${m[1]})` },
+      { re: /^Belum Dibayar \((\d+)\)$/, replace: (m) => `Unpaid (${m[1]})` },
       // Composed phrases rendered as one template literal.
       { re: /^(\d+) menunggu konfirmasi · (\d+) menunggu pembayaran$/, replace: (m) => `${m[1]} awaiting confirmation · ${m[2]} awaiting payment` },
       { re: /^Bulan ini total (Rp.+)$/, replace: (m) => `This month total ${m[1]}` },
@@ -60,8 +67,6 @@ export function AutoTranslate() {
       { re: /^Pembayaran perlu diperiksa \((\d+)\)$/, replace: (m) => `Payments to review (${m[1]})` },
       { re: /^Total (Rp.+) belum tercatat lunas\.$/, replace: (m) => `Total ${m[1]} not yet marked paid.` },
       { re: /^Jadwal hari ini \((\d+)\)$/, replace: (m) => `Today's schedule (${m[1]})` },
-      { re: /^Ringkasan (\d+) bed aktif$/, replace: (m) => `Summary of ${m[1]} active beds` },
-      { re: /^(\d+) reservasi · (\d+) Request Received$/, replace: (m) => `${m[1]} bookings · ${m[2]} Request Received` },
       { re: /^Daftar terapis \((\d+)\)$/, replace: (m) => `Therapist list (${m[1]})` },
       { re: /^Daftar layanan \((\d+)\)$/, replace: (m) => `Service list (${m[1]})` },
       { re: /^Setiap hari · (.+)$/, replace: (m) => `Every day · ${m[1]}` },
@@ -71,10 +76,13 @@ export function AutoTranslate() {
       { re: /^Detail reservasi \((\d+)\)$/, replace: (m) => `Booking details (${m[1]})` },
       { re: /^(.+) · 1 tamu$/, replace: (m) => `${m[1]} · 1 guest` },
       { re: /^(.+) · (\d+) tamu$/, replace: (m) => `${m[1]} · ${m[2]} guests` },
-      { re: /^(\d+) dari (\d+) bed tersedia$/, replace: (m) => `${m[1]} of ${m[2]} beds available` },
-      { re: /^(\d+) dari (\d+) bed$/, replace: (m) => `${m[1]} of ${m[2]} beds` },
       { re: /^(\d+) dari (\d+)$/, replace: (m) => `${m[1]} of ${m[2]}` },
-      { re: /^Status pratinjau pada pukul (.+) WITA\. Pilih jam reservasi untuk melihat status bed tepat pada jam yang Anda pilih\.$/, replace: (m) => `Preview status at ${m[1]} WITA. Select a booking time to see bed status at your chosen time.` },
+      { re: /^Status pratinjau pada pukul (.+) WITA\. Pilih jam reservasi untuk melihat status tempat perawatan tepat pada jam yang Anda pilih\.$/, replace: (m) => `Preview status at ${m[1]} WITA. Select a booking time to see treatment room status at your chosen time.` },
+      { re: /^Riwayat transaksi \((\d+)\)$/, replace: (m) => `Transaction history (${m[1]})` },
+      { re: /^Nonaktifkan (.+)$/, replace: (m) => `Deactivate ${m[1]}` },
+      { re: /^Tambah cuti (.+)$/, replace: (m) => `Add leave for ${m[1]}` },
+      { re: /^Notifikasi, (\d+) belum dibaca$/, replace: (m) => `Notifications, ${m[1]} unread` },
+      { re: /^Ubah (.+)$/, replace: (m) => `Edit ${m[1]}` },
     ];
 
     const weekdays: Record<string, string> = {
@@ -102,23 +110,57 @@ export function AutoTranslate() {
       out = out.replace(/\b(\d+)\s*jam\b/g, (_, h) => `${h} hr`);
       out = out.replace(/\b(\d+)\s*mnt\b/g, (_, m) => `${m} min`);
       out = out.replace(/\bhari ini\b/g, "today").replace(/\bbesok\b/g, "tomorrow");
+      // Status & label yang muncul di dalam kalimat dinamis.
+      out = out.replace(/\bMenunggu Konfirmasi\b/g, "Pending confirmation");
+      out = out.replace(/\bMenunggu Pembayaran\b/g, "Pending payment");
+      out = out.replace(/\bTerkonfirmasi\./g, "Confirmed.");
+      out = out.replace(/\bLayanan Selesai\b/g, "Service Completed");
+      out = out.replace(/\bBelum Dibayar\b/g, "Unpaid");
+      out = out.replace(/\bTerkonfirmasi\b/g, "Confirmed");
+      out = out.replace(/\bKewarganegaraan\b/g, "Nationality");
+      out = out.replace(/\bTempat perawatan\b/g, "Treatment room");
+      out = out.replace(/\btempat perawatan\b/g, "treatment room");
+      out = out.replace(/\bTerapis:/g, "Therapists:");
       out = out.replace(/\bAlasan:\s*/g, "Reason: ");
       out = out.replace(/\bmenunggu konfirmasi\b/g, "awaiting confirmation");
       out = out.replace(/\bmenunggu pembayaran\b/g, "awaiting payment");
       out = out.replace(/\bmenunggu\b/g, "pending");
       out = out.replace(/\btelah dikonfirmasi\b/g, "has been confirmed");
-      out = out.replace(/\bTerapis dan bed sudah ditetapkan\./g, "Therapist and bed have been assigned.");
+      out = out.replace(/\bTerapis dan tempat perawatan sudah ditetapkan\./g, "Therapist and treatment room have been assigned.");
       out = out.replace(/\bbelum tercatat lunas\b/g, "not yet marked paid");
       out = out.replace(/\bjeda antar perawatan\b/g, "buffer between treatments");
       out = out.replace(/\btamu pada hasil filter\b/g, "guests in this filter");
       out = out.replace(/\btransaksi lunas tercatat\b/g, "paid transactions recorded");
-      out = out.replace(/\bbed aktif\b/g, "active beds");
+      out = out.replace(/\btempat perawatan aktif\b/g, "active treatment rooms");
       out = out.replace(/\bpembayaran dari reservasi terkonfirmasi\b/g, "payment from confirmed bookings");
       out = out.replace(/\btamu tanpa akun\b/g, "guests without accounts");
       out = out.replace(/\bSetiap hari\b/g, "Every day");
       out = out.replace(/\bper orang\b/g, "per person");
       out = out.replace(/\bjam operasional\b/g, "operating hours");
       out = out.replace(/\bmenit\b/g, "minutes");
+      // Kalimat dinamis (detail reservasi & halaman lacak).
+      out = out.replace(/Reservasi Anda sudah dikonfirmasi admin untuk/g, "Your booking has been confirmed by admin for");
+      out = out.replace(/Reservasi belum dapat dikonfirmasi\./g, "Booking cannot be confirmed yet.");
+      out = out.replace(/Reservasi Anda belum dikonfirmasi admin\. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status\./g, "Your booking has not been confirmed by admin yet. Admin will check therapist and treatment room availability, then update the status.");
+      out = out.replace(/\bakan ditetapkan\b/g, "to be assigned");
+      out = out.replace(/\bbelum ditetapkan\b/g, "not assigned yet");
+      out = out.replace(/\bbelum ditugaskan\b/g, "not yet assigned");
+      out = out.replace(/\btidak disebutkan\b/g, "not specified");
+      out = out.replace(/\bDaftar jadwal\b/g, "Schedule list");
+      out = out.replace(/\btertinggi\b/g, "highest");
+      out = out.replace(/\b(\d+)\s+reservasi\b/g, "$1 bookings");
+      // Pratinjau pesan WhatsApp.
+      out = out.replace(/^Ubah /, "Edit ");
+      out = out.replace(/^Halo, /, "Hello, ");
+      out = out.replace(/^Halo /m, "Hello ");
+      out = out.replace(/berikut konfirmasi reservasi Anda di/g, "here is your booking confirmation at");
+      out = out.replace(/Kode reservasi:/g, "Booking code:");
+      out = out.replace(/^Tanggal:/m, "Date:");
+      out = out.replace(/^Jam:/m, "Time:");
+      out = out.replace(/^Jumlah tamu:/m, "Guests:");
+      out = out.replace(/^Catatan:/m, "Notes:");
+      out = out.replace(/^Pembayaran:/m, "Payment:");
+      out = out.replace(/\(dibayar di lokasi\)/g, "(paid on site)");
       return out;
     }
 
@@ -214,7 +256,13 @@ export function AutoTranslate() {
       }
       if (root.nodeType !== Node.ELEMENT_NODE) return;
       const element = root as Element;
-      if (["SCRIPT", "STYLE", "INPUT", "TEXTAREA", "CODE", "PRE"].includes(element.tagName)) {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)) {
+        // Kolom input tidak diterjemahkan isinya, tetapi placeholder/label
+        // aksesibilitasnya perlu mengikuti bahasa aktif.
+        translateAttributes(element);
+        return;
+      }
+      if (["SCRIPT", "STYLE", "CODE", "PRE"].includes(element.tagName)) {
         return;
       }
       translateAttributes(element);
@@ -225,7 +273,7 @@ export function AutoTranslate() {
         current = walker.nextNode();
       }
       element.querySelectorAll("*").forEach((child) => {
-        if (!["SCRIPT", "STYLE", "INPUT", "TEXTAREA", "CODE", "PRE"].includes(child.tagName)) {
+        if (!["SCRIPT", "STYLE", "CODE", "PRE"].includes(child.tagName)) {
           translateAttributes(child);
         }
       });

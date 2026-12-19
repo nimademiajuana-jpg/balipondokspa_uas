@@ -107,7 +107,7 @@ export function TherapistAvailability({ date }: { date: string }) {
             </ul>
           )}
           <p className="mt-2 text-[9px] leading-relaxed text-muted">
-            Jadwal ini terhubung dengan booking yang sudah dikonfirmasi. Slot terpakai tidak dapat dipesan ulang.
+            Jadwal ini terhubung dengan reservasi yang sudah dikonfirmasi. Slot terpakai tidak dapat dipesan ulang.
           </p>
         </div>
       ) : null}

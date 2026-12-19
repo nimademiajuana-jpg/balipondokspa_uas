@@ -42,37 +42,37 @@ export function BedsPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Master data"
-        title="Bed & kapasitas ruang"
-        description="Semua bed tercatat sebagai fasilitas. Status dihitung dari pemakaian saat ini."
-        actions={<Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Tambah bed</Button>}
+        title="Tempat perawatan & kapasitas ruang"
+        description="Semua tempat perawatan tercatat sebagai fasilitas. Status dihitung dari pemakaian saat ini."
+        actions={<Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Tambah tempat perawatan</Button>}
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-md border border-line bg-surface px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Total bed</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Total tempat perawatan</p>
           <p className="tabular mt-1 font-serif text-2xl font-bold text-fg">{beds.length}</p>
         </div>
         <div className="rounded-md border border-line bg-surface px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Available</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Tersedia</p>
           <p className="tabular mt-1 font-serif text-2xl font-bold text-success">{availableCount}</p>
         </div>
         <div className="rounded-md border border-line bg-surface px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Unavailable</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Tidak tersedia</p>
           <p className="tabular mt-1 font-serif text-2xl font-bold text-warning">{unavailableCount}</p>
         </div>
       </div>
 
-      <AdminCard title={`Daftar bed (${beds.length})`} description="Status pemakaian dihitung dari reservasi aktif saat ini." bodyClassName="px-0 py-0 sm:px-0">
+      <AdminCard title={`Daftar tempat perawatan (${beds.length})`} description="Status pemakaian dihitung dari reservasi aktif saat ini." bodyClassName="px-0 py-0 sm:px-0">
         {error ? <div className="p-4"><ErrorState message={error} onRetry={load} /></div> : null}
         {loading ? (
           <div className="space-y-2 p-4">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-12 rounded" />)}</div>
         ) : beds.length === 0 ? (
-          <EmptyState icon={BedDouble} title="Belum ada bed" description="Tambahkan bed agar reservasi dapat dikonfirmasi." action={<Button onClick={() => setCreating(true)}>Tambah bed</Button>} />
+          <EmptyState icon={BedDouble} title="Belum ada tempat perawatan" description="Tambahkan tempat perawatan agar reservasi dapat dikonfirmasi." action={<Button onClick={() => setCreating(true)}>Tambah tempat perawatan</Button>} />
         ) : (
           <TableShell>
             <thead>
               <tr>
-                <Th>Nama bed</Th>
+                <Th>Nama tempat perawatan</Th>
                 <Th>Area</Th>
                 <Th>Status</Th>
                 <Th>Pemakaian saat ini</Th>
@@ -86,7 +86,7 @@ export function BedsPage() {
                   <Td className="text-[12px] text-muted">{bed.area || "—"}</Td>
                   <Td>
                     <Badge tone={bed.current ? "warning" : "success"}>
-                      {bed.current ? "Unavailable" : "Available"}
+                      {bed.current ? "Tidak tersedia" : "Tersedia"}
                     </Badge>
                   </Td>
                   <Td>
@@ -102,7 +102,7 @@ export function BedsPage() {
                     )}
                   </Td>
                   <Td className="text-right">
-                    <Button size="sm" variant="secondary" onClick={() => setEditing(bed)} aria-label={`Edit ${bed.name}`}>
+                    <Button size="sm" variant="secondary" onClick={() => setEditing(bed)} aria-label={`Ubah ${bed.name}`}>
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </Button>
                   </Td>
@@ -159,10 +159,10 @@ function BedModal({
       const body = { name, area };
       if (bed) {
         await apiFetch(`/api/admin/beds/${bed.id}`, { method: "PATCH", body: JSON.stringify(body) });
-        toast.success("Bed diperbarui.");
+        toast.success("Tempat perawatan diperbarui.");
       } else {
         await apiFetch("/api/admin/beds", { method: "POST", body: JSON.stringify(body) });
-        toast.success("Bed ditambahkan.");
+        toast.success("Tempat perawatan ditambahkan.");
       }
       onSaved();
     } catch (err) {
@@ -176,7 +176,7 @@ function BedModal({
     <Modal
       open={open}
       onOpenChange={(value) => !value && onClose()}
-      title={bed ? "Edit bed" : "Tambah bed"}
+      title={bed ? "Edit tempat perawatan" : "Tambah tempat perawatan"}
       size="sm"
       footer={
         <>
@@ -187,8 +187,8 @@ function BedModal({
     >
       <form id="bed-form" onSubmit={save} className="space-y-3">
         {error ? <div role="alert" className="rounded-md border border-danger/25 bg-danger-soft/60 px-3 py-2 text-[12px] text-danger">{error}</div> : null}
-        <Field label="Nama bed" htmlFor="b-name" required>
-          <Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mis. Bed 4" required />
+        <Field label="Nama tempat perawatan" htmlFor="b-name" required>
+          <Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mis. Tempat Perawatan 4" required />
         </Field>
         <Field label="Area / ruang (opsional)" htmlFor="b-area">
           <Input id="b-area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Mis. Garden / Private" />

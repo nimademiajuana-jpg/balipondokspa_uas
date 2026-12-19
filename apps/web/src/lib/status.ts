@@ -5,53 +5,53 @@ export const WORKFLOW_STATUS: Record<
   { label: string; tone: Tone; description: string }
 > = {
   REQUEST_RECEIVED: {
-    label: "Request Received",
+    label: "Menunggu Konfirmasi",
     tone: "warning",
     description: "Permintaan diterima dan menunggu konfirmasi admin.",
   },
   PAYMENT_PENDING: {
-    label: "Payment Pending",
+    label: "Menunggu Pembayaran",
     tone: "info",
-    description: "Booking sudah dikonfirmasi admin dan menunggu pembayaran di lokasi.",
+    description: "Reservasi sudah dikonfirmasi admin dan menunggu pembayaran di lokasi.",
   },
   PAID: {
-    label: "Paid",
+    label: "Lunas",
     tone: "success",
     description: "Pembayaran sudah dicatat. Layanan siap diberikan.",
   },
   SERVICE_COMPLETE: {
-    label: "Service Complete",
+    label: "Layanan Selesai",
     tone: "success",
     description: "Layanan sudah selesai.",
   },
   REJECTED: {
-    label: "Rejected",
+    label: "Ditolak",
     tone: "danger",
-    description: "Permintaan booking ditolak admin.",
+    description: "Permintaan reservasi ditolak admin.",
   },
   CANCELLED: {
-    label: "Cancelled",
+    label: "Dibatalkan",
     tone: "danger",
-    description: "Booking dibatalkan.",
+    description: "Reservasi dibatalkan.",
   },
 };
 
 export const WORKFLOW_STEPS = [
-  { key: "REQUEST_RECEIVED", label: "Request Received" },
-  { key: "ADMIN_CONFIRMED", label: "Admin Confirmed" },
-  { key: "PAYMENT", label: "Payment" },
-  { key: "SERVICE_COMPLETE", label: "Service Complete" },
+  { key: "REQUEST_RECEIVED", label: "Permintaan Diterima" },
+  { key: "ADMIN_CONFIRMED", label: "Dikonfirmasi Admin" },
+  { key: "PAYMENT", label: "Pembayaran" },
+  { key: "SERVICE_COMPLETE", label: "Layanan Selesai" },
 ] as const;
 
 export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
-  UNPAID: { label: "Unpaid", tone: "warning" },
-  PAID: { label: "Paid", tone: "success" },
+  UNPAID: { label: "Belum Dibayar", tone: "warning" },
+  PAID: { label: "Lunas", tone: "success" },
 };
 
 export const PAYMENT_METHOD: Record<string, string> = {
-  CASH: "Cash",
-  DEBIT: "Debit",
-  CREDIT: "Credit",
+  CASH: "Tunai",
+  DEBIT: "Kartu debit",
+  CREDIT: "Kartu kredit",
 };
 
 export const DAYS = [

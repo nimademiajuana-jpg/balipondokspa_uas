@@ -7,7 +7,7 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
   const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}.${String(min % 60).padStart(2, "0")}`;
   return (
     <footer className="mt-auto border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5">
             <Image
@@ -19,7 +19,7 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
             />
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-            {t("Sistem reservasi online dan manajemen operasional Bali Pondok Spa Ubud. Reservasi dikonfirmasi langsung oleh admin, dengan penentuan terapis dan bed sesuai ketersediaan.")}
+            {t("Sistem reservasi online dan manajemen operasional Bali Pondok Spa Ubud. Reservasi dikonfirmasi langsung oleh admin, dengan penentuan terapis dan tempat perawatan sesuai ketersediaan.")}
           </p>
           <p className="mt-4 inline-flex rounded border border-line bg-bg px-2.5 py-1 text-[11px] font-medium text-muted">
             {t("Data demo — bukan data operasional produksi")}
@@ -50,7 +50,7 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Bali Pondok Spa Ubud. {t("Sistem reservasi internal.")}</p>
-          <p>{t("Pembayaran dilakukan di lokasi · Kebijakan pembatalan: TBD")}</p>
+          <p>{t("Pembayaran dilakukan di lokasi · Perubahan atau pembatalan melalui admin")}</p>
         </div>
       </div>
     </footer>

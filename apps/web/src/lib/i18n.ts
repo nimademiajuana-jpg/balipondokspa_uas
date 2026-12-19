@@ -895,6 +895,247 @@ Object.assign(en, {
   "Pesan WhatsApp dibuka. Status belum berubah sampai Anda menandai konfirmasi.": "WhatsApp opened. Status does not change until you record the confirmation.",
 });
 
+// Teks halaman Beranda & Layanan (redesain UI pelanggan).
+Object.assign(en, {
+  "Reservasi treatment & relaksasi di Bali Pondok Spa Ubud": "Book treatments & relaxation at Bali Pondok Spa Ubud",
+  "Lihat layanan & harga": "View services & prices",
+  "Layanan unggulan": "Featured services",
+  "Tentang Kami": "About Us",
+  "Tentang Bali Pondok Spa": "About Bali Pondok Spa",
+  "Lokasi & Kontak": "Location & Contact",
+  "Bali Pondok Spa Ubud menyediakan reservasi online untuk treatment dan relaksasi. Pilih layanan dari menu, tentukan tanggal dan waktu, lalu kirim permintaan reservasi langsung dari website.":
+    "Bali Pondok Spa Ubud offers online booking for treatments and relaxation. Choose a service from the menu, pick your date and time, then send your booking request right from the website.",
+  "Setiap treatment memperlihatkan durasi, jumlah terapis, dan harga per orang. Reservasi dikonfirmasi oleh admin setelah ketersediaan terapis dan bed diperiksa.":
+    "Each treatment shows its duration, therapist count, and price per person. Bookings are confirmed by admin after therapist and bed availability is checked.",
+  "Belum ada layanan aktif. Admin dapat menambahkannya dari dashboard.": "No active services yet. Admin can add them from the dashboard.",
+  "Kategori layanan": "Service categories",
+});
+
+// Penyelarasan bahasa: istilah baku (tempat perawatan, status reservasi,
+// metode pembayaran) dan penghapusan teks kebijakan sementara.
+Object.assign(en, {
+  // Istilah umum
+  "Tempat perawatan": "Treatment room",
+  "Tempat perawatan belum ditetapkan": "Treatment room not assigned",
+  "Terapis / tempat perawatan": "Therapist / treatment room",
+  "Tempat perawatan & kapasitas ruang": "Treatment rooms & room capacity",
+  "Tempat perawatan & terapis": "Treatment room & therapists",
+  "Kewarganegaraan": "Nationality",
+  "Pilih negara": "Select country",
+  "Pilih kewarganegaraan.": "Select your nationality.",
+  "Pilih kewarganegaraan terlebih dahulu.": "Select your nationality first.",
+  "Nama dan kewarganegaraan dapat diperbarui di": "Name and nationality can be updated on",
+  "Kartu debit": "Debit card",
+  "Kartu kredit": "Credit card",
+  "Kartu debit / kartu kredit": "Debit / credit cards",
+
+  // Status & alur reservasi
+  "Menunggu Pembayaran": "Pending Payment",
+  "Layanan Selesai": "Service Completed",
+  "Permintaan Diterima": "Request Received",
+  "Dikonfirmasi Admin": "Admin Confirmed",
+  "Pembayaran di lokasi": "Payment on site",
+  "Permintaan diterima dan menunggu konfirmasi admin.": "Request received and awaiting admin confirmation.",
+  "Reservasi sudah dikonfirmasi admin dan menunggu pembayaran di lokasi.": "Booking has been confirmed by admin and is awaiting payment on site.",
+  "Pembayaran sudah dicatat. Layanan siap diberikan.": "Payment has been recorded. The service is ready to begin.",
+  "Layanan sudah selesai.": "The service has been completed.",
+  "Permintaan reservasi ditolak admin.": "The booking request was rejected by admin.",
+  "Reservasi dibatalkan.": "The booking was cancelled.",
+  "Reservasi dibatalkan. Pelanggan menerima notifikasi.": "Booking cancelled. The customer received a notification.",
+
+  // Beranda & layanan
+  "Pilih treatment, tanggal, dan waktu yang Anda inginkan. Admin Bali Pondok Spa memeriksa ketersediaan terapis dan tempat perawatan, lalu mengonfirmasi jadwal Anda secara personal.": "Choose your treatment, date, and time. Bali Pondok Spa admin checks therapist and treatment room availability, then confirms your schedule personally.",
+  "Reservasi masuk sebagai Menunggu Konfirmasi — belum menjadi jadwal pasti.": "Your booking enters as Pending Confirmation — not yet a fixed schedule.",
+  "Admin menetapkan terapis dan tempat perawatan, lalu jadwal Anda dikonfirmasi.": "Admin assigns therapists and a treatment room, then your schedule is confirmed.",
+  "Tidak ada jadwal bentrok": "No schedule conflicts",
+  "Sistem memeriksa benturan jadwal terapis dan tempat perawatan, termasuk jeda antar perawatan, sebelum admin mengonfirmasi.": "The system checks therapist and treatment room conflicts, including turnover time, before admin confirms.",
+  "Admin menentukan terapis dan tempat perawatan sesuai ketersediaan.": "Admin assigns therapists and a treatment room based on availability.",
+  "Pilih waktu Anda, kami urus ketersediaan terapis dan tempat perawatan.": "Choose your time; we handle therapist and treatment room availability.",
+  "Sistem reservasi online dan manajemen operasional Bali Pondok Spa Ubud. Reservasi dikonfirmasi langsung oleh admin, dengan penentuan terapis dan tempat perawatan sesuai ketersediaan.": "Online booking and operational management for Bali Pondok Spa Ubud. Bookings are confirmed by admin, with therapists and treatment rooms assigned based on availability.",
+  "Pembayaran dilakukan di lokasi · Perubahan atau pembatalan melalui admin": "Payment on site · Changes or cancellations via admin",
+  "Setiap treatment memperlihatkan durasi, jumlah terapis, dan harga per orang. Reservasi dikonfirmasi oleh admin setelah ketersediaan terapis dan tempat perawatan diperiksa.": "Each treatment shows its duration, therapist count, and price per person. Bookings are confirmed by admin after therapist and treatment room availability is checked.",
+  "Harga tertera per orang dan dibayar di lokasi. Durasi menentukan panjang penggunaan terapis dan tempat perawatan. Untuk treatment dengan dua terapis, keduanya ditugaskan oleh admin.": "Prices are per person and paid on site. Duration determines how long the therapist and treatment room are occupied. For two-therapist treatments, both are assigned by admin.",
+  "Pembayaran di lokasi · Tunai, kartu debit, atau kartu kredit": "Payment on site · Cash, debit card, or credit card",
+  "Perubahan & pembatalan": "Changes & cancellations",
+  "Untuk mengubah atau membatalkan reservasi, hubungi admin. Reservasi dikonfirmasi oleh admin sebelum jadwal.": "To change or cancel a booking, contact admin. Bookings are confirmed by admin before the scheduled time.",
+
+  // Formulir reservasi
+  "Isi data di bawah ini. Reservasi akan masuk sebagai Menunggu Konfirmasi; admin memeriksa ketersediaan terapis dan tempat perawatan sebelum mengonfirmasi.": "Fill in the details below. Your booking enters as Pending Confirmation; admin checks therapist and treatment room availability before confirming.",
+  "Harga per orang. Durasi menentukan slot terapis dan tempat perawatan.": "Price per person. Duration determines therapist and treatment room slots.",
+  "Slot sudah disaring berdasarkan jam kerja terapis dan ketersediaan tempat perawatan.": "Slots are filtered by therapist working hours and treatment room availability.",
+  "Status awal Menunggu Konfirmasi. Admin menetapkan terapis dan tempat perawatan.": "Initial status is Pending Confirmation. Admin assigns therapists and a treatment room.",
+  "Untuk perubahan atau pembatalan, hubungi admin.": "For changes or cancellations, contact admin.",
+  "Permintaan berhasil dikirim dan menunggu konfirmasi admin.": "Booking request sent and awaiting admin confirmation.",
+
+  // Halaman sukses
+  "Permintaan reservasi Anda sudah diterima": "Your booking request has been received",
+  "Permintaan berhasil dikirim dan sedang menunggu konfirmasi admin. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu mengonfirmasi jadwal. Simpan kode reservasi di bawah untuk melacak status.": "Your request has been sent and is awaiting admin confirmation. Admin will check therapist and treatment room availability, then confirm the schedule. Keep the booking code below to track the status.",
+  "Admin mencocokkan durasi treatment dengan jam kerja terapis dan tempat perawatan yang tersedia.": "Admin matches treatment duration with therapist working hours and available treatment rooms.",
+  "Terapis dan tempat perawatan ditetapkan": "Therapists and treatment room assigned",
+  "Setelah dikonfirmasi admin, status berubah menjadi Terkonfirmasi dan dapat dilihat pada halaman lacak.": "Once confirmed by admin, the status changes to Confirmed and can be viewed on the tracking page.",
+
+  // Akun & lacak reservasi
+  "Perubahan atau pembatalan reservasi: hubungi admin.": "To change or cancel a booking: contact admin.",
+  "Pembatalan mandiri hanya tersedia sebelum jadwal dimulai dan selama reservasi belum lunas.": "Self-cancellation is only available before the schedule starts and while the booking is unpaid.",
+  "Pembatalan mandiri hanya tersedia sebelum jadwal dimulai.": "Self-cancellation is only available before the schedule starts.",
+  "Perubahan atau pembatalan: hubungi admin.": "Changes or cancellations: contact admin.",
+  "Reservasi Anda belum dikonfirmasi admin. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status.": "Your booking has not been confirmed by admin yet. Admin will check therapist and treatment room availability, then update the status.",
+
+  // Admin — dashboard
+  "Ringkasan reservasi, jadwal terapis, penggunaan tempat perawatan, dan pembayaran hari ini.": "Summary of bookings, therapist schedules, treatment room usage, and payments today.",
+  "Tentukan terapis dan tempat perawatan agar jadwal pasti.": "Assign therapists and a treatment room to lock the schedule.",
+  "Terapis & tempat perawatan": "Therapists & treatment room",
+  "Informasi tempat perawatan": "Treatment room information",
+  "Kelola tempat perawatan": "Manage treatment rooms",
+  "Total tempat perawatan": "Total treatment rooms",
+  "Tempat perawatan dihitung sedang dipakai bila ada reservasi berjalan pada jam ini.": "A treatment room counts as in use while a booking is ongoing at this hour.",
+  "Belum ada tempat perawatan aktif.": "No active treatment rooms yet.",
+  "Pemakaian tempat perawatan": "Treatment room usage",
+
+  // Admin — kalender
+  "Jadwal harian & mingguan per terapis/tempat perawatan. Klik blok untuk detail, klik slot kosong untuk reservasi baru.": "Daily & weekly schedule by therapist/treatment room. Click a block for details, click an empty slot for a new booking.",
+  "Belum ada tempat perawatan": "No treatment rooms yet",
+  "Belum ada data aktif": "No active data yet",
+  "Tambahkan terapis atau tempat perawatan terlebih dahulu.": "Add therapists or treatment rooms first.",
+
+  // Admin — reservasi
+  "Kelola permintaan reservasi, konfirmasi admin, pembayaran, penugasan terapis & tempat perawatan, dan penyelesaian layanan.": "Manage booking requests, admin confirmation, payments, therapist & treatment room assignment, and service completion.",
+  "Pilih tempat perawatan terlebih dahulu.": "Choose a treatment room first.",
+  "Tempat perawatan dan terapis disimpan.": "Treatment room and therapists saved.",
+  "Status pembayaran diubah menjadi Belum Dibayar.": "Payment status changed to Unpaid.",
+  "Batalkan catatan pembayaran? Status menjadi Belum Dibayar dan laporan penerimaan berubah.": "Remove this payment record? Status becomes Unpaid and revenue reports change.",
+  "Pilih tempat perawatan dan terapis. Pilihan disimpan ke reservasi dan dipakai untuk memantau status Tersedia/Tidak tersedia.": "Choose a treatment room and therapists. The selection is saved to the booking and used to monitor Available/Unavailable status.",
+  "Semua tempat perawatan terpakai pada slot ini. Pilih waktu lain melalui “Ubah jadwal”.": "All treatment rooms are occupied for this slot. Choose another time via “Change schedule”.",
+  "Pesan WhatsApp disiapkan otomatis dari data reservasi, treatment, jadwal, tempat perawatan, terapis, dan pembayaran. Status tetap Menunggu Konfirmasi sampai Anda menandai konfirmasi setelah pesan dikirim.": "The WhatsApp message is generated from the booking, treatment, schedule, treatment room, therapists, and payment details. Status stays Pending Confirmation until you record the confirmation after sending.",
+  "Tandai sudah dikirim & Terkonfirmasi": "Mark as sent & Confirmed",
+  "Membuka WhatsApp tidak mengubah status reservasi. Konfirmasi tercatat hanya setelah tombol Tandai sudah dikirim & Terkonfirmasi ditekan.": "Opening WhatsApp does not change the booking status. Confirmation is recorded only after Mark as sent & Confirmed is pressed.",
+  "Status masih Menunggu Konfirmasi. Pilih tempat perawatan & terapis, kirim pesan WhatsApp, lalu tandai konfirmasi.": "Status is still Pending Confirmation. Choose a treatment room & therapists, send the WhatsApp message, then record the confirmation.",
+  "Menunggu Konfirmasi. Reservasi sudah diterima dan sedang menunggu konfirmasi admin; jadwal belum menjadi jadwal pasti.": "Pending Confirmation. The booking has been received and is awaiting admin confirmation; the schedule is not yet fixed.",
+  "Ubah layanan": "Change service",
+  "Layanan / paket": "Service / package",
+  "Penugasan terapis dan tempat perawatan yang ada akan diperiksa ulang terhadap jadwal baru.": "Existing therapist and treatment room assignments will be rechecked against the new schedule.",
+  "Mis. jadwal terapis dan tempat perawatan sudah penuh pada waktu tersebut.": "e.g. therapists and treatment rooms are already fully booked at that time.",
+  "Tidak ada pembayaran online. Catatan ini menjadi sumber laporan penerimaan.": "There is no online payment. This record feeds the revenue report.",
+  "Pembayaran sudah dicatat. Setelah treatment selesai, tandai reservasi sebagai Layanan Selesai.": "Payment has been recorded. Once the treatment is finished, mark the booking as Service Completed.",
+  "Tandai Layanan Selesai": "Mark as Service Completed",
+  "Catat pembayaran pelanggan terlebih dahulu. Reservasi baru dapat ditandai Layanan Selesai setelah pembayaran berstatus Lunas.": "Record the customer's payment first. The booking can only be marked Service Completed once the payment status is Paid.",
+  "Tampil pada halaman lacak, akun pelanggan, dan notifikasi dalam aplikasi.": "Shown on the tracking page, customer account, and in-app notifications.",
+
+  // Admin — layanan & tempat perawatan
+  "Durasi menentukan lama terapis dan tempat perawatan terpakai.": "Duration determines therapist and treatment room usage.",
+  "Semua tempat perawatan tercatat sebagai fasilitas. Status dihitung dari pemakaian saat ini.": "All treatment rooms are recorded as facilities. Status is calculated from current usage.",
+  "Tambah tempat perawatan": "Add treatment room",
+  "Edit tempat perawatan": "Edit treatment room",
+  "Nama tempat perawatan": "Treatment room name",
+  "Mis. Tempat Perawatan 4": "e.g. Treatment Room 4",
+  "Tempat perawatan diperbarui.": "Treatment room updated.",
+  "Tempat perawatan ditambahkan.": "Treatment room added.",
+  "Tambahkan tempat perawatan agar reservasi dapat dikonfirmasi.": "Add a treatment room so bookings can be confirmed.",
+
+  // Admin — pelanggan
+  "Satu riwayat terpusat untuk member dan tamu: reservasi, layanan, pembayaran, dan catatan admin.": "One central history for members and guests: bookings, services, payments, and admin notes.",
+  "Tamu tanpa akun — kewarganegaraan belum tersedia.": "Guest without an account — nationality not available.",
+  "Kewarganegaraan diperbarui.": "Nationality updated.",
+
+  // Admin — pembayaran
+  "Pembayaran dilakukan di lokasi. Pilih status Lunas setelah pembayaran dicatat, atau Belum Dibayar bila belum dibayar.": "Payment is made on site. Set the status to Paid once a payment is recorded, or Unpaid if not yet paid.",
+  "Pembayaran tunai tercatat": "Cash payments recorded",
+
+  // Admin — laporan
+  "Tanggal layanan": "Service date",
+  "Kewarganegaraan tamu": "Guest nationality",
+  "Belum ada data kewarganegaraan": "No nationality data yet",
+  "Kewarganegaraan terisi saat tamu mendaftar akun atau mengisi data reservasi.": "Nationality is filled in when a guest registers an account or completes the booking form.",
+
+  // Admin — pengaturan
+  "Isi jumlah jam batas pembatalan, atau centang \"Belum diatur\".": "Enter the cancellation cutoff in hours, or tick \"Not set\".",
+  "Batas waktu pembatalan otomatis. Jika belum diatur, tidak ada batas otomatis.": "Automatic cancellation cutoff. If not set, there is no automatic cutoff.",
+  "Belum diatur — tanpa batas otomatis": "Not set — no automatic cutoff",
+  "Bila aktif, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai selama belum lunas.": "When active, customers can cancel themselves before the schedule starts while the booking is unpaid.",
+  "Nilai ini berlaku setelah disimpan.": "This value takes effect after saving.",
+  "notifikasi dalam aplikasi aktif untuk admin dan member. WhatsApp/SMS/email belum dikonfigurasi.": "in-app notifications are active for admin and members. WhatsApp/SMS/email is not configured.",
+  "hanya pencatatan di lokasi. Tidak ada pembayaran online.": "on-site recording only. There is no online payment.",
+  "Penentuan terapis dan tempat perawatan dilakukan admin.": "Therapists and treatment rooms are assigned by admin.",
+});
+
+// Penyelarasan bahasa putaran kedua (sisa teks yang belum diterjemahkan).
+Object.assign(en, {
+  // Beranda & alur reservasi
+  "Permintaan reservasi masuk sebagai Menunggu Konfirmasi — belum menjadi jadwal pasti.": "Your booking request enters as Pending Confirmation — not yet a fixed schedule.",
+  "Slot sudah disaring berdasarkan jam kerja, durasi treatment, dan jeda layanan.": "Slots are filtered by therapist working hours, treatment duration, and service buffers.",
+  "Slot yang tidak tampil sudah terisi, di luar jam operasional, atau waktunya sudah lewat.": "Unavailable slots are taken, outside operating hours, or already past.",
+  "Isi data di bawah ini. Reservasi akan masuk sebagai": "Fill in the details below. The booking enters as",
+  "; admin memeriksa ketersediaan terapis dan tempat perawatan sebelum mengonfirmasi.": "; admin checks therapist and treatment room availability before confirming.",
+  "Lacak": "Track",
+
+  // Akun & formulir
+  "Dipakai untuk data laporan kunjungan tamu.": "Used for guest visit report data.",
+  "Minimal 8 karakter.": "At least 8 characters.",
+  "Membuat akun…": "Creating account…",
+  "Sembunyikan password": "Hide password",
+  "Tampilkan password": "Show password",
+
+  // Admin — dashboard & navigasi
+  "Tinjau": "Review",
+  "Periksa →": "Review →",
+  "Belum ada reservasi hari ini": "No bookings today",
+  "Navigasi admin": "Admin navigation",
+  "Navigasi cepat": "Quick navigation",
+
+  // Admin — kalender & terapis
+  "SEKARANG": "NOW",
+  "Sebelumnya": "Previous",
+  "Berikutnya": "Next",
+  "Pilih tanggal": "Choose date",
+  "Hari sebelumnya": "Previous day",
+  "Hari berikutnya": "Next day",
+
+  // Admin — pembayaran, laporan, pelanggan
+  "Keuangan operasional": "Operational finance",
+  "Total diterima": "Total received",
+  "hanya menjumlahkan transaksi pembayaran yang benar-benar dicatat.": "only totals transactions with payment records.",
+  "menjumlahkan seluruh reservasi pada hasil filter, termasuk yang belum dibayar.": "totals all bookings in the filter result, including unpaid ones.",
+  "menjumlahkan seluruh reservasi pada hasil filter, termasuk yang belum dibayar. Grafik reservasi memakai tanggal reservasi; grafik pembayaran memakai tanggal pembayaran dicatat.": "totals all bookings in the filter result, including unpaid ones. The booking chart uses the booking date; the payments chart uses the recorded payment date.",
+  "Grafik reservasi memakai tanggal reservasi; grafik pembayaran memakai tanggal pembayaran dicatat.": "The booking chart uses the booking date; the payments chart uses the recorded payment date.",
+  "Pilih pelanggan terlebih dahulu": "Select a customer first",
+  "Cari pelanggan": "Search customers",
+  "Tutup menu": "Close menu",
+  "Tutup navigasi": "Close navigation",
+  "Langkah reservasi": "Booking steps",
+  "Navigasi utama": "Main navigation",
+  "Pemilik": "Owner",
+  "Akun saya": "My account",
+  "Bagian akun": "Account sections",
+});
+
+// Teks kebijakan sementara yang sudah tidak ditampilkan.
+[
+  "TBD.",
+  "Batas waktu pembatalan (X jam sebelum jadwal) belum ditetapkan pemilik spa. Sistem tidak menerapkan angka kebijakan sendiri. Hubungi admin untuk perubahan atau pembatalan.",
+  "Kebijakan pembatalan X jam masih TBD. Sistem tidak menerapkan angka kebijakan sendiri.",
+  "Kebijakan pembatalan (X jam) belum ditetapkan pemilik spa. Hubungi admin untuk perubahan jadwal.",
+  "Kebijakan pembatalan X jam belum ditetapkan (TBD).",
+  "Kebijakan pembatalan X jam masih TBD. Hubungi admin untuk perubahan jadwal.",
+  "Kebijakan pembatalan X jam sebelum jadwal belum ditetapkan (TBD). Pembatalan mandiri hanya tersedia sebelum jadwal dimulai.",
+  "Pembayaran dilakukan di lokasi · Kebijakan pembatalan: TBD",
+  "Nilai X jam belum ditetapkan pada PRD (DEC-004).",
+  "Masih TBD — jangan terapkan batas otomatis",
+  "Saat TBD, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai dan selama belum lunas.",
+  "Nilai ini akan menggantikan status TBD. Pastikan sudah disetujui pemilik spa.",
+  "Isi jumlah jam batas pembatalan, atau tandai sebagai TBD.",
+  "Reservasi masuk sebagai Request Received — belum menjadi jadwal pasti.",
+  "Status awal Unconfirm. Admin menetapkan terapis dan bed.",
+  "Status awal Unconfirm. Admin menetapkan terapis dan bed perawatan.",
+  "Pilih bed terlebih dahulu.",
+  "Bed & terapis",
+  "Status masih Unconfirm. Pilih bed & terapis, kirim pesan WhatsApp, lalu tandai konfirmasi.",
+  "Bed dan terapis disimpan.",
+  "Tandai sudah dikirim & Confirm",
+  "Membuka WhatsApp tidak mengubah status reservasi. Konfirmasi tercatat hanya setelah tombol Tandai sudah dikirim & Confirm ditekan.",
+  "Pesan WhatsApp disiapkan otomatis dari data reservasi, treatment, jadwal, bed, terapis, dan pembayaran. Status tetap Unconfirm sampai Anda menandai konfirmasi setelah pesan dikirim.",
+  "Pilih bed dan terapis. Pilihan disimpan ke reservasi dan dipakai untuk memantau status Available/Unavailable.",
+].forEach((key) => delete en[key]);
+
 // "Daftar" is ambiguous (sign up vs list); components use explicit labels.
 delete en["Daftar"];
 

@@ -95,10 +95,10 @@ function timeRange(startMinute: number, endMinute: number) {
 }
 
 const STATUS_ID: Record<string, string> = {
-  REQUEST_RECEIVED: "Menunggu konfirmasi",
-  PAYMENT_PENDING: "Menunggu pembayaran",
-  PAID: "Sudah dibayar",
-  SERVICE_COMPLETE: "Selesai",
+  REQUEST_RECEIVED: "Menunggu Konfirmasi",
+  PAYMENT_PENDING: "Menunggu Pembayaran",
+  PAID: "Lunas",
+  SERVICE_COMPLETE: "Layanan Selesai",
   REJECTED: "Ditolak",
   CANCELLED: "Dibatalkan",
 };
@@ -209,7 +209,7 @@ export function DashboardPage() {
             <div className="grid gap-4 lg:grid-cols-2">
               <AdminCard
                 title={`Reservasi menunggu konfirmasi (${data.counts.pendingTotal})`}
-                description="Tentukan terapis dan bed agar jadwal pasti."
+                description="Tentukan terapis dan tempat perawatan agar jadwal pasti."
                 action={
                   <Link href="/admin/reservasi" className="text-[12px] font-semibold text-brand hover:underline">
                     Lihat semua
@@ -296,7 +296,7 @@ export function DashboardPage() {
             </div>
           </section>
 
-          {/* Jadwal hari ini + bed */}
+          {/* Jadwal hari ini + tempat perawatan */}
           <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
             <AdminCard
               title={`Jadwal hari ini (${todayReservations.length})`}
@@ -321,7 +321,7 @@ export function DashboardPage() {
                       <Th>Jam</Th>
                       <Th>Pelanggan</Th>
                       <Th>Layanan</Th>
-                      <Th>Terapis &amp; bed</Th>
+                      <Th>Terapis &amp; tempat perawatan</Th>
                       <Th>Status</Th>
                     </tr>
                   </thead>
@@ -357,7 +357,7 @@ export function DashboardPage() {
                                 ? reservation.therapists.map((item) => item.therapist.name).join(", ")
                                 : "Belum ada terapis"}
                             </p>
-                            <p className="text-[11px] text-muted">{reservation.bed?.name ?? "Bed belum ditetapkan"}</p>
+                            <p className="text-[11px] text-muted">{reservation.bed?.name ?? "Tempat perawatan belum ditetapkan"}</p>
                           </Td>
                           <Td>
                             <StatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} />
@@ -372,13 +372,13 @@ export function DashboardPage() {
             </AdminCard>
 
             <AdminCard
-              title="Informasi bed"
-              description={`Ringkasan ${data.bedUsage.total} bed aktif`}
-              action={<Link href="/admin/bed" className="text-[12px] font-semibold text-brand hover:underline">Kelola bed</Link>}
+              title="Informasi tempat perawatan"
+              description={`Ringkasan ${data.bedUsage.total} tempat perawatan aktif`}
+              action={<Link href="/admin/bed" className="text-[12px] font-semibold text-brand hover:underline">Kelola tempat perawatan</Link>}
             >
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: "Total bed", value: data.bedUsage.total, tone: "text-fg", bg: "bg-bg/70" },
+                  { label: "Total tempat perawatan", value: data.bedUsage.total, tone: "text-fg", bg: "bg-bg/70" },
                   { label: "Dipakai", value: data.bedUsage.used, tone: "text-warning", bg: "bg-warning-soft/60" },
                   { label: "Kosong", value: data.bedUsage.free, tone: "text-success", bg: "bg-success-soft/60" },
                 ].map((item) => (
@@ -389,12 +389,12 @@ export function DashboardPage() {
                 ))}
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                Bed dihitung sedang dipakai bila ada reservasi berjalan pada jam ini.
+                Tempat perawatan dihitung sedang dipakai bila ada reservasi berjalan pada jam ini.
               </p>
 
               <div className="mt-3 space-y-2">
                 {data.beds.length === 0 ? (
-                  <p className="rounded border border-dashed border-line px-3 py-2 text-[12px] text-muted">Belum ada bed aktif.</p>
+                  <p className="rounded border border-dashed border-line px-3 py-2 text-[12px] text-muted">Belum ada tempat perawatan aktif.</p>
                 ) : (
                   data.beds.map((bed) => (
                     <div key={bed.id} className="rounded border border-line px-3 py-2.5">

@@ -15,8 +15,17 @@ import type { AuthUser } from "@/lib/types";
 const links = [
   { href: "/beranda", label: "Beranda" },
   { href: "/layanan", label: "Layanan" },
+  // Menunjuk ke bagian pada halaman Beranda; hanya tampil mulai layar lg
+  // agar bar menu tetap lega pada tablet.
+  { href: "/beranda#tentang", label: "Tentang Kami" },
+  { href: "/beranda#lokasi", label: "Lokasi & Kontak" },
   { href: "/lacak", label: "Lacak Reservasi" },
 ];
+
+function isActiveLink(href: string, pathname: string) {
+  if (href.includes("#")) return false;
+  return href === "/beranda" ? pathname === "/beranda" : pathname.startsWith(href);
+}
 
 export function SiteHeader({ user, hours, email }: { user: AuthUser | null; hours: string; email: string }) {
   const pathname = usePathname();
@@ -65,9 +74,9 @@ export function SiteHeader({ user, hours, email }: { user: AuthUser | null; hour
           />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigasi utama">
           {links.map((link) => {
-            const active = link.href === "/beranda" ? pathname === "/beranda" : pathname.startsWith(link.href);
+            const active = isActiveLink(link.href, pathname);
             return (
               <Link
                 key={link.href}
@@ -83,7 +92,7 @@ export function SiteHeader({ user, hours, email }: { user: AuthUser | null; hour
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {user ? (
             <>
               <NotificationBell role={user.role} />
@@ -130,7 +139,7 @@ export function SiteHeader({ user, hours, email }: { user: AuthUser | null; hour
           </Link>
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           {user ? <NotificationBell role={user.role} /> : null}
           <button
             type="button"
@@ -145,22 +154,28 @@ export function SiteHeader({ user, hours, email }: { user: AuthUser | null; hour
       </div>
 
       {open ? (
-        <div className="border-t border-line bg-surface px-4 pb-5 pt-3 md:hidden">
+        <div className="border-t border-line bg-surface px-4 pb-5 pt-3 xl:hidden">
           <nav className="space-y-1" aria-label="Navigasi seluler">
             <div className="flex items-center justify-between px-3 pb-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t("Bahasa")}</span>
               <LanguageSwitcher />
             </div>
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-3 text-sm font-medium text-fg hover:bg-bg"
-              >
-                {t(link.label)}
-              </Link>
-            ))}
+            {links.map((link) => {
+              const active = isActiveLink(link.href, pathname);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "block rounded-md px-3 py-3 text-sm font-medium transition-colors",
+                    active ? "bg-accent-soft text-brand" : "text-fg hover:bg-bg",
+                  )}
+                >
+                  {t(link.label)}
+                </Link>
+              );
+            })}
             {user ? (
               <>
                 <Link

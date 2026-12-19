@@ -35,10 +35,10 @@ export default async function BookingSuccessPage({
         </span>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Permintaan terkirim</p>
-          <h1 className="mt-1 text-[30px] leading-tight text-fg sm:text-[36px]">Booking Anda sudah diterima</h1>
+          <h1 className="mt-1 text-[30px] leading-tight text-fg sm:text-[36px]">Permintaan reservasi Anda sudah diterima</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Permintaan berhasil dikirim dan sedang menunggu konfirmasi Admin. Admin akan memeriksa
-            ketersediaan terapis dan bed, lalu mengonfirmasi jadwal. Simpan kode reservasi di bawah
+            Permintaan berhasil dikirim dan sedang menunggu konfirmasi admin. Admin akan memeriksa
+            ketersediaan terapis dan tempat perawatan, lalu mengonfirmasi jadwal. Simpan kode reservasi di bawah
             untuk melacak status.
           </p>
         </div>
@@ -52,7 +52,7 @@ export default async function BookingSuccessPage({
               <p className="mt-0.5 font-mono text-lg font-semibold tracking-wide text-fg">{params.code}</p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning-soft px-3 py-1 text-[11px] font-semibold text-[#6f5310]">
-              <Clock className="h-3.5 w-3.5" /> Unconfirm
+              <Clock className="h-3.5 w-3.5" /> Menunggu Konfirmasi
             </span>
           </div>
 
@@ -87,9 +87,9 @@ export default async function BookingSuccessPage({
         <h2 className="font-serif text-xl text-fg">Langkah berikutnya</h2>
         <ol className="mt-4 space-y-4">
           {[
-            ["Admin memeriksa ketersediaan", "Admin mencocokkan durasi treatment dengan jam kerja terapis dan bed yang tersedia."],
-            ["Terapis dan bed ditetapkan", "Anda tidak memilih terapis; admin menugaskan sesuai kebutuhan treatment."],
-            ["Status diperbarui", "Setelah dikonfirmasi admin, status berubah menjadi Confirm dan dapat dilihat pada halaman lacak."],
+            ["Admin memeriksa ketersediaan", "Admin mencocokkan durasi treatment dengan jam kerja terapis dan tempat perawatan yang tersedia."],
+            ["Terapis dan tempat perawatan ditetapkan", "Anda tidak memilih terapis; admin menugaskan sesuai kebutuhan treatment."],
+            ["Status diperbarui", "Setelah dikonfirmasi admin, status berubah menjadi Terkonfirmasi dan dapat dilihat pada halaman lacak."],
           ].map(([title, body], i) => (
             <li key={title} className="flex gap-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-accent-soft text-[11px] font-bold text-brand">

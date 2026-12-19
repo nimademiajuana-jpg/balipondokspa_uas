@@ -239,7 +239,7 @@ export function AccountView({
               <div className="hidden grid-cols-[1.4fr_1fr_0.9fr_0.8fr_auto] gap-4 border-b border-line bg-bg/60 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid">
                 <span>Treatment</span>
                 <span>Jadwal</span>
-                <span>Terapis / bed</span>
+                <span>Terapis / tempat perawatan</span>
                 <span>Status</span>
                 <span className="text-right">Aksi</span>
               </div>
@@ -260,8 +260,8 @@ export function AccountView({
                         <p className="mt-0.5 flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{minutesToHHMM(reservation.startMinute)}–{minutesToHHMM(reservation.endMinute)}</p>
                       </div>
                       <div className="hidden text-[12px] text-muted md:block">
-                        <p>{reservation.therapists.length ? reservation.therapists.map((t) => t.therapist.name).join(", ") : "Belum ditetapkan"}</p>
-                        <p className="mt-0.5">{reservation.bed ? reservation.bed.name : "Bed belum ditetapkan"}</p>
+                        <p>{reservation.therapists.length ? reservation.therapists.map((t) => t.therapist.name).join(", ") : "Belum ditugaskan"}</p>
+                        <p className="mt-0.5">{reservation.bed ? reservation.bed.name : "Tempat perawatan belum ditetapkan"}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <CustomerStatusBadge status={reservation.status} />
@@ -298,7 +298,7 @@ export function AccountView({
               <Field label="Email" htmlFor="p-email">
                 <Input id="p-email" value={user.email} disabled />
               </Field>
-              <Field label="Nationality" htmlFor="p-nationality">
+              <Field label="Kewarganegaraan" htmlFor="p-nationality">
                 <Select id="p-nationality" value={nationality} onChange={(e) => setNationality(e.target.value)}>
                   <option value="">Pilih negara</option>
                   {COUNTRY_NAMES.map((country) => (
@@ -338,7 +338,7 @@ export function AccountView({
               <Button type="submit" variant="outline" loading={changingPassword}>Perbarui password</Button>
             </form>
             <div className="mt-6 border-t border-line pt-4 text-[12px] leading-relaxed text-muted">
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />Kebijakan pembatalan X jam masih TBD. Hubungi admin untuk perubahan jadwal.</p>
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />Perubahan atau pembatalan reservasi: hubungi admin.</p>
             </div>
           </section>
         </div>
@@ -381,10 +381,10 @@ export function AccountView({
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted">Terapis</p>
-                <p className="mt-0.5 text-fg">{selected.therapists.length ? selected.therapists.map((t) => t.therapist.name).join(", ") : "Belum ditetapkan"}</p>
+                <p className="mt-0.5 text-fg">{selected.therapists.length ? selected.therapists.map((t) => t.therapist.name).join(", ") : "Belum ditugaskan"}</p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted">Bed</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted">Tempat perawatan</p>
                 <p className="mt-0.5 text-fg">{selected.bed ? `${selected.bed.name}${selected.bed.area ? ` · ${selected.bed.area}` : ""}` : "Belum ditetapkan"}</p>
               </div>
               <div>
@@ -405,9 +405,8 @@ export function AccountView({
             {selected.cancelReason ? (
               <p className="rounded-md border border-danger/20 bg-danger-soft px-3 py-2 text-[12px] text-danger">Alasan batal: {selected.cancelReason}</p>
             ) : null}
-            <p className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-[12px] leading-relaxed text-[#6f5310]">
-              Kebijakan pembatalan X jam sebelum jadwal belum ditetapkan (TBD). Pembatalan mandiri hanya
-              tersedia sebelum jadwal dimulai.
+            <p className="rounded-md border border-line bg-bg px-3 py-2 text-[12px] leading-relaxed text-muted">
+              Pembatalan mandiri hanya tersedia sebelum jadwal dimulai dan selama reservasi belum lunas.
             </p>
           </div>
         ) : null}
@@ -438,8 +437,8 @@ export function AccountView({
                 maxLength={240}
               />
             </label>
-            <p className="rounded border border-warning/30 bg-warning-soft px-2.5 py-2 text-[11px] text-[#6f5310]">
-              Kebijakan pembatalan X jam masih TBD. Sistem tidak menerapkan angka kebijakan sendiri.
+            <p className="rounded border border-line bg-bg px-2.5 py-2 text-[11px] text-muted">
+              Pembatalan mandiri hanya tersedia sebelum jadwal dimulai.
             </p>
           </div>
         }

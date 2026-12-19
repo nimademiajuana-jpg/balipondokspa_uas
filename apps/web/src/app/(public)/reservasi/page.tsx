@@ -23,7 +23,7 @@ export default async function BookingPage({
         <h1 className="mt-1 text-[32px] leading-tight text-fg sm:text-[38px]">Pilih waktu Anda</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Isi data di bawah ini. Reservasi akan masuk sebagai <strong className="font-semibold text-fg">Menunggu Konfirmasi</strong>;
-          admin memeriksa ketersediaan terapis dan bed sebelum mengonfirmasi.
+          admin memeriksa ketersediaan terapis dan tempat perawatan sebelum mengonfirmasi.
         </p>
       </div>
 

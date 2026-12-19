@@ -57,14 +57,14 @@ function paymentMethodLabel(method?: string | null) {
 }
 
 function buildWhatsappMessage(reservation: Reservation) {
-  const therapists = reservation.therapists.map((row) => row.therapist.name).join(", ") || "Belum ditetapkan";
+  const therapists = reservation.therapists.map((row) => row.therapist.name).join(", ") || "Belum ditugaskan";
   const bed = reservation.bed
     ? `${reservation.bed.name}${reservation.bed.area ? ` (${reservation.bed.area})` : ""}`
     : "Belum ditetapkan";
   const paid = reservation.paymentStatus === "PAID";
   const paymentLine = paid
     ? `Pembayaran: Lunas${reservation.payment ? ` — ${rupiah(reservation.payment.amount)} (${paymentMethodLabel(reservation.payment.method)})` : ""}`
-    : `Pembayaran: Belum dibayar — total ${rupiah(reservation.totalAmount)} (dibayar di lokasi)`;
+    : `Pembayaran: Belum Dibayar — total ${rupiah(reservation.totalAmount)} (dibayar di lokasi)`;
   return [
     `Halo ${reservation.guestName}, berikut konfirmasi reservasi Anda di Bali Pondok Spa.`,
     ``,
@@ -73,7 +73,7 @@ function buildWhatsappMessage(reservation: Reservation) {
     `Tanggal: ${formatDateID(reservation.date)}`,
     `Jam: ${minutesToHHMM(reservation.startMinute)}–${minutesToHHMM(reservation.endMinute)} WITA`,
     `Jumlah tamu: ${reservation.guests} orang`,
-    `Bed: ${bed}`,
+    `Tempat perawatan: ${bed}`,
     `Terapis: ${therapists}`,
     paymentLine,
     ``,
@@ -190,7 +190,7 @@ export function ReservationDetailModal({
   async function saveAssignment(showToast = true): Promise<Reservation | null> {
     if (!reservation) return null;
     if (!bedId) {
-      toast.error("Pilih bed terlebih dahulu.");
+      toast.error("Pilih tempat perawatan terlebih dahulu.");
       return null;
     }
     if (selectedTherapistIds.length !== reservation.requiredTherapists) {
@@ -207,7 +207,7 @@ export function ReservationDetailModal({
         },
       );
       onChanged(response.reservation);
-      if (showToast) toast.success("Bed dan terapis disimpan.");
+      if (showToast) toast.success("Tempat perawatan dan terapis disimpan.");
       return response.reservation;
     } catch (error) {
       toast.error(errorMessage(error));
@@ -240,7 +240,7 @@ export function ReservationDetailModal({
   async function recordWhatsappConfirmation() {
     if (!reservation) return;
     if (!bedId) {
-      toast.error("Pilih bed terlebih dahulu.");
+      toast.error("Pilih tempat perawatan terlebih dahulu.");
       return;
     }
     setBusy(true);
@@ -339,7 +339,7 @@ export function ReservationDetailModal({
     setBusy(true);
     apiFetch<{ reservation: Reservation }>(`/api/admin/reservations/${reservation.id}/payment`, { method: "DELETE" })
       .then((r) => {
-        toast.success("Status pembayaran diubah menjadi Unpaid.");
+        toast.success("Status pembayaran diubah menjadi Belum Dibayar.");
         setConfirmPaymentRemoval(false);
         onChanged(r.reservation);
       })
@@ -456,7 +456,7 @@ export function ReservationDetailModal({
               </p>
               <p className="mt-0.5 text-[12px] text-muted">{reservation.guestPhone}</p>
               {reservation.guestEmail ? <p className="text-[12px] text-muted">{reservation.guestEmail}</p> : null}
-              {reservation.nationality ? <p className="text-[12px] text-muted">Nationality: {reservation.nationality}</p> : null}
+              {reservation.nationality ? <p className="text-[12px] text-muted">Kewarganegaraan: {reservation.nationality}</p> : null}
               <p className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
                 <Users className="h-3.5 w-3.5" /> {reservation.guests} tamu
               </p>
@@ -501,7 +501,7 @@ export function ReservationDetailModal({
                           : "bg-surface text-muted hover:bg-bg"
                       }`}
                     >
-                      {value === "PAID" ? "Paid" : "Unpaid"}
+                      {value === "PAID" ? "Lunas" : "Belum Dibayar"}
                     </button>
                   );
                 })}
@@ -509,7 +509,7 @@ export function ReservationDetailModal({
               {reservation.payment ? (
                 <>
                   <p className="mt-1 text-[12px] text-fg">
-                    {rupiah(reservation.payment.amount)} · {reservation.payment.method}
+                    {rupiah(reservation.payment.amount)} · {paymentMethodLabel(reservation.payment.method)}
                   </p>
                   <p className="text-[11px] text-muted">{formatDateTimeID(reservation.payment.paidAt)} WITA</p>
                 </>
@@ -519,7 +519,7 @@ export function ReservationDetailModal({
               {confirmPaymentRemoval ? (
                 <div className="mt-2 rounded-md border border-danger/25 bg-danger-soft/30 px-3 py-2">
                   <p className="text-[11px] text-fg">
-                    Batalkan catatan pembayaran? Status menjadi Unpaid dan laporan penerimaan berubah.
+                    Batalkan catatan pembayaran? Status menjadi Belum Dibayar dan laporan penerimaan berubah.
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button size="sm" variant="danger" loading={busy} onClick={removePayment}>
@@ -556,10 +556,10 @@ export function ReservationDetailModal({
             <div className="rounded-md border border-line bg-bg/40 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-[13px] font-semibold text-fg">Bed &amp; terapis</p>
+                  <p className="text-[13px] font-semibold text-fg">Tempat perawatan &amp; terapis</p>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    Pilih bed dan terapis. Pilihan disimpan ke reservasi dan dipakai untuk memantau status
-                    Available/Unavailable.
+                    Pilih tempat perawatan dan terapis. Pilihan disimpan ke reservasi dan dipakai untuk memantau status
+                    Tersedia/Tidak tersedia.
                   </p>
                 </div>
                 <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted">
@@ -574,7 +574,7 @@ export function ReservationDetailModal({
               ) : (
                 <>
                   <div className="mt-3">
-                    <p className="text-[11px] font-semibold text-fg">Bed</p>
+                    <p className="text-[11px] font-semibold text-fg">Tempat perawatan</p>
                     <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
                       {bedOptions.map((option) => (
                         <label
@@ -598,7 +598,7 @@ export function ReservationDetailModal({
                             <span className="block font-medium text-fg">{option.name}</span>
                             <span className="block text-[10px] text-muted">{option.area}</span>
                             <span className={`block text-[10px] font-semibold ${option.available ? "text-success" : "text-danger"}`}>
-                              {option.available ? "Available" : "Unavailable"}
+                              {option.available ? "Tersedia" : "Tidak tersedia"}
                             </span>
                           </span>
                         </label>
@@ -606,7 +606,7 @@ export function ReservationDetailModal({
                     </div>
                     {bedOptions.length === 0 || bedOptions.every((option) => !option.available) ? (
                       <p className="mt-2 rounded border border-danger/20 bg-danger-soft px-3 py-2 text-[11px] text-danger">
-                        Semua bed terpakai pada slot ini. Pilih waktu lain melalui “Ubah jadwal”.
+                        Semua tempat perawatan terpakai pada slot ini. Pilih waktu lain melalui “Ubah jadwal”.
                       </p>
                     ) : null}
                   </div>
@@ -642,7 +642,7 @@ export function ReservationDetailModal({
                             <span>
                               <span className="block font-medium text-fg">{option.name}</span>
                               <span className={`block text-[10px] ${option.available ? "text-success" : "text-danger"}`}>
-                                {option.available ? "Available" : option.reason ?? "Unavailable"}
+                                {option.available ? "Tersedia" : option.reason ?? "Tidak tersedia"}
                               </span>
                             </span>
                           </label>
@@ -674,11 +674,11 @@ export function ReservationDetailModal({
             </div>
           ) : (
             <div className="rounded-md border border-line bg-bg/40 p-4 text-[12px] text-muted">
-              <p className="text-[13px] font-semibold text-fg">Bed &amp; terapis</p>
+              <p className="text-[13px] font-semibold text-fg">Tempat perawatan &amp; terapis</p>
               <p className="mt-1">
-                Terapis: {reservation.therapists.map((row) => row.therapist.name).join(", ") || "belum ditetapkan"}
+                Terapis: {reservation.therapists.map((row) => row.therapist.name).join(", ") || "belum ditugaskan"}
               </p>
-              <p>Bed: {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "belum ditetapkan"}</p>
+              <p>Tempat perawatan: {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "belum ditetapkan"}</p>
             </div>
           )}
 
@@ -686,8 +686,8 @@ export function ReservationDetailModal({
             <div className="rounded-md border border-accent/30 bg-accent-soft/40 px-4 py-3">
               <p className="text-[13px] font-semibold text-fg">Kirim pesan konfirmasi</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                Pesan WhatsApp disiapkan otomatis dari data reservasi, treatment, jadwal, bed, terapis, dan pembayaran.
-                Status tetap Unconfirm sampai Anda menandai konfirmasi setelah pesan dikirim.
+                Pesan WhatsApp disiapkan otomatis dari data reservasi, treatment, jadwal, tempat perawatan, terapis, dan pembayaran.
+                Status tetap Menunggu Konfirmasi sampai Anda menandai konfirmasi setelah pesan dikirim.
               </p>
 
               {reservation.guestPhone ? (
@@ -723,7 +723,7 @@ export function ReservationDetailModal({
                 </Button>
                 {whatsappOpened ? (
                   <Button size="sm" variant="secondary" onClick={() => void recordWhatsappConfirmation()} loading={busy}>
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai sudah dikirim &amp; Confirm
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai sudah dikirim &amp; Terkonfirmasi
                   </Button>
                 ) : null}
                 {whatsappMessage && reservation.guestPhone ? (
@@ -739,24 +739,24 @@ export function ReservationDetailModal({
               </div>
               <p className="mt-2 text-[10px] leading-relaxed text-muted">
                 Membuka WhatsApp tidak mengubah status reservasi. Konfirmasi tercatat hanya setelah tombol Tandai
-                sudah dikirim &amp; Confirm ditekan.
+                sudah dikirim &amp; Terkonfirmasi ditekan.
               </p>
             </div>
           ) : null}
 
           {action === "service" ? (
             <div className="rounded-md border border-accent/30 bg-accent-soft/25 p-4">
-              <p className="text-[13px] font-semibold text-fg">Edit package / treatment</p>
+              <p className="text-[13px] font-semibold text-fg">Ubah layanan</p>
               <p className="mt-0.5 text-[11px] text-muted">
                 Harga, durasi, kebutuhan terapis, dan total tagihan dihitung ulang otomatis dari treatment yang dipilih.
               </p>
               <div className="mt-3 max-w-md">
-                <Field label="Package / treatment" htmlFor="edit-service">
+                <Field label="Layanan / paket" htmlFor="edit-service">
                   <Select id="edit-service" value={serviceId} onChange={(e) => setServiceId(e.target.value)} className="bg-surface">
                     {services.length === 0 ? <option value={serviceId}>{reservation.service.name}</option> : null}
                     {services.map((service) => (
                       <option key={service.id} value={service.id}>
-                        {service.name} · {rupiah(service.price)} · {service.durationMinutes} mnt
+                        {service.name} · {rupiah(service.price)} · {service.durationMinutes} menit
                       </option>
                     ))}
                   </Select>
@@ -795,7 +795,7 @@ export function ReservationDetailModal({
           {action === "reschedule" ? (
             <div className="rounded-md border border-line bg-bg/40 p-4">
               <p className="text-[13px] font-semibold text-fg">Ubah jadwal</p>
-              <p className="mt-0.5 text-[11px] text-muted">Penugasan terapis dan bed yang ada akan diperiksa ulang terhadap jadwal baru.</p>
+              <p className="mt-0.5 text-[11px] text-muted">Penugasan terapis dan tempat perawatan yang ada akan diperiksa ulang terhadap jadwal baru.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <Field label="Tanggal baru" htmlFor="rs-date">
                   <Input id="rs-date" type="date" min={todayISO()} value={newDate} onChange={(e) => setNewDate(e.target.value)} />
@@ -817,7 +817,7 @@ export function ReservationDetailModal({
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   maxLength={240}
-                  placeholder="Mis. jadwal terapis dan bed sudah penuh pada waktu tersebut."
+                  placeholder="Mis. jadwal terapis dan tempat perawatan sudah penuh pada waktu tersebut."
                 />
               </Field>
               <Button size="sm" variant="danger" className="mt-3" onClick={rejectReservation} loading={busy}>
@@ -830,8 +830,8 @@ export function ReservationDetailModal({
             <div className="rounded-md border border-accent/30 bg-accent-soft/25 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-[13px] font-semibold text-fg">Checkout · pembayaran di lokasi</p>
-                  <p className="text-[11px] text-muted">Tidak ada payment gateway. Catatan ini menjadi sumber laporan penerimaan.</p>
+                  <p className="text-[13px] font-semibold text-fg">Pembayaran di lokasi</p>
+                  <p className="text-[11px] text-muted">Tidak ada pembayaran online. Catatan ini menjadi sumber laporan penerimaan.</p>
                 </div>
                 <PaymentBadge status={reservation.paymentStatus} />
               </div>
@@ -851,9 +851,9 @@ export function ReservationDetailModal({
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Metode pembayaran</p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                   {[
-                    ["CASH", "Cash"],
-                    ["DEBIT", "Debit"],
-                    ["CREDIT", "Kredit"],
+                    ["CASH", "Tunai"],
+                    ["DEBIT", "Kartu debit"],
+                    ["CREDIT", "Kartu kredit"],
                   ].map(([value, label]) => (
                     <button
                       key={value}
@@ -925,21 +925,21 @@ export function ReservationDetailModal({
               <div className="rounded-md border border-success/25 bg-success-soft/25 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[13px] font-semibold text-fg">Service complete</p>
+                    <p className="text-[13px] font-semibold text-fg">Layanan selesai</p>
                     <p className="mt-0.5 text-[11px] text-muted">
-                      Pembayaran sudah dicatat. Setelah treatment selesai, tandai booking sebagai Service Complete.
+                      Pembayaran sudah dicatat. Setelah treatment selesai, tandai reservasi sebagai Layanan Selesai.
                     </p>
                   </div>
                   <Button size="sm" variant="success" onClick={completeReservation} loading={busy}>
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai Service Complete
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai Layanan Selesai
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="rounded-md border border-warning/30 bg-warning-soft/50 p-4">
-                <p className="text-[13px] font-semibold text-[#6f5310]">Payment Pending</p>
+                <p className="text-[13px] font-semibold text-[#6f5310]">Menunggu Pembayaran</p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-[#6f5310]/90">
-                  Catat pembayaran customer terlebih dahulu. Booking baru dapat ditandai Service Complete setelah pembayaran berstatus Paid.
+                  Catat pembayaran pelanggan terlebih dahulu. Reservasi baru dapat ditandai Layanan Selesai setelah pembayaran berstatus Lunas.
                 </p>
               </div>
             )
@@ -947,7 +947,7 @@ export function ReservationDetailModal({
 
           {reservation.status === "COMPLETED" ? (
             <div className="rounded-md border border-line bg-bg/50 px-4 py-3 text-[12px] text-muted">
-              Layanan selesai. Pembayaran: <strong className="text-fg">{reservation.paymentStatus === "PAID" ? "Lunas" : "Belum dibayar"}</strong>.
+              Layanan selesai. Pembayaran: <strong className="text-fg">{reservation.paymentStatus === "PAID" ? "Lunas" : "Belum Dibayar"}</strong>.
               Catatan pembayaran dapat dilakukan dari tombol “Catat bayar”.
             </div>
           ) : null}
@@ -961,7 +961,7 @@ export function ReservationDetailModal({
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                     <div>
                       <p className="text-fg">{event.note ?? event.type}</p>
-                      <p className="text-[10px] text-muted">{formatDateTimeID(event.createdAt)} WITA · {event.actorRole}</p>
+                      <p className="text-[10px] text-muted">{formatDateTimeID(event.createdAt)} WITA · {event.actorRole === "ADMIN" ? "Admin" : event.actorRole === "CUSTOMER" ? "Pelanggan" : event.actorRole === "SYSTEM" ? "Sistem" : event.actorRole}</p>
                     </div>
                   </li>
                 ))}
@@ -983,28 +983,28 @@ function ReservationFlow({ reservation }: { reservation: Reservation }) {
   const therapists = reservation.therapists.map((t) => t.therapist.name).join(", ");
 
   const steps = [
-    { label: "Request Received", done: true, active: workflow.key === "REQUEST_RECEIVED" },
-    { label: "Admin Confirmed", done: adminConfirmed, active: reservation.status === "PENDING" },
-    { label: "Payment", done: paid, active: adminConfirmed && !paid && !complete },
-    { label: "Service Complete", done: complete, active: adminConfirmed && paid && !complete },
+    { label: "Permintaan Diterima", done: true, active: workflow.key === "REQUEST_RECEIVED" },
+    { label: "Dikonfirmasi Admin", done: adminConfirmed, active: reservation.status === "PENDING" },
+    { label: "Pembayaran", done: paid, active: adminConfirmed && !paid && !complete },
+    { label: "Layanan Selesai", done: complete, active: adminConfirmed && paid && !complete },
   ];
 
   const customerInfo = (() => {
     if (reservation.status === "PENDING") {
-      return "Unconfirm. Reservasi sudah diterima dan sedang menunggu konfirmasi admin; jadwal belum menjadi jadwal pasti.";
+      return "Menunggu Konfirmasi. Reservasi sudah diterima dan sedang menunggu konfirmasi admin; jadwal belum menjadi jadwal pasti.";
     }
     if (adminConfirmed) {
-      return `Confirm. ${formatDateID(reservation.date)}, ${minutesToHHMM(reservation.startMinute)}–${minutesToHHMM(reservation.endMinute)} WITA. Terapis: ${therapists || "akan ditetapkan"}. Bed: ${reservation.bed?.name ?? "akan ditetapkan"}.`;
+      return `Terkonfirmasi. ${formatDateID(reservation.date)}, ${minutesToHHMM(reservation.startMinute)}–${minutesToHHMM(reservation.endMinute)} WITA. Terapis: ${therapists || "akan ditetapkan"}. Tempat perawatan: ${reservation.bed?.name ?? "akan ditetapkan"}.`;
     }
     if (reservation.status === "REJECTED") {
-      return `Unconfirm. Alasan: ${reservation.rejectionReason || "tidak disebutkan"}.`;
+      return `Menunggu Konfirmasi. Alasan: ${reservation.rejectionReason || "tidak disebutkan"}.`;
     }
-    return `Unconfirm. Alasan: ${reservation.cancelReason || "tidak disebutkan"}.`;
+    return `Menunggu Konfirmasi. Alasan: ${reservation.cancelReason || "tidak disebutkan"}.`;
   })();
 
   const confirmationInfo = (() => {
     if (reservation.status === "PENDING") {
-      return "Status masih Unconfirm. Pilih bed & terapis, kirim pesan WhatsApp, lalu tandai konfirmasi.";
+      return "Status masih Menunggu Konfirmasi. Pilih tempat perawatan & terapis, kirim pesan WhatsApp, lalu tandai konfirmasi.";
     }
     if (adminConfirmed) {
       return "Dikonfirmasi. Pesan konfirmasi dikirim ke pelanggan melalui WhatsApp.";
@@ -1052,7 +1052,7 @@ function ReservationFlow({ reservation }: { reservation: Reservation }) {
           </p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-fg">{customerInfo}</p>
           <p className="mt-1 text-[9px] text-muted">
-            Tampil pada halaman lacak, akun pelanggan, dan notifikasi in-app.
+            Tampil pada halaman lacak, akun pelanggan, dan notifikasi dalam aplikasi.
           </p>
         </div>
         <div className="rounded border border-line bg-surface px-3 py-2">
