@@ -17,9 +17,8 @@ import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
 import { AdminCard, TableShell, Td, Th } from "@/components/admin/ui";
 import { ReservationDetailModal } from "@/components/admin/reservation-detail";
 import { CreateReservationModal } from "@/components/admin/create-reservation-modal";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { apiFetch, errorMessage } from "@/lib/api-client";
-import { workflowStatus } from "@/lib/status";
 import type { CalendarResponse, Reservation } from "@/lib/types";
 import {
   addDays,
@@ -63,18 +62,14 @@ function blockStyle(reservation: Reservation, openMinute: number) {
 }
 
 function blockTone(reservation: Reservation) {
-  const workflow = workflowStatus(reservation);
-  if (workflow.key === "CANCELLED" || workflow.key === "REJECTED") {
-    return "border-line bg-bg text-muted/80";
+  if (reservation.status === "CANCELLED" || reservation.status === "REJECTED") {
+    return "border-line bg-bg text-muted/80 line-through";
   }
-  if (workflow.key === "SERVICE_COMPLETE") {
+  if (reservation.status === "COMPLETED") {
     return "border-line bg-[#f1eee8] text-muted";
   }
-  if (workflow.key === "REQUEST_RECEIVED") {
+  if (reservation.status === "PENDING") {
     return "border-warning/60 bg-warning-soft text-[#5f470f] hover:border-warning";
-  }
-  if (workflow.key === "PAYMENT_PENDING") {
-    return "border-[#3c536e]/35 bg-[#eef2f7] text-[#33485e] hover:border-[#3c536e]";
   }
   return "border-success/35 bg-success-soft text-success hover:border-success";
 }
@@ -217,10 +212,9 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
   const statsReservations = view === WEEK_VIEW ? (data?.reservations ?? []) : dayReservations;
   const dayStats = {
     total: statsReservations.length,
-    requestReceived: statsReservations.filter((r) => workflowStatus(r).key === "REQUEST_RECEIVED").length,
-    paymentPending: statsReservations.filter((r) => workflowStatus(r).key === "PAYMENT_PENDING").length,
-    paid: statsReservations.filter((r) => workflowStatus(r).key === "PAID").length,
-    revenue: statsReservations.reduce((sum, r) => sum + (r.payment?.amount ?? 0), 0),
+    pending: statsReservations.filter((r) => r.status === "PENDING").length,
+    confirmed: statsReservations.filter((r) => ["CONFIRMED", "RESCHEDULED"].includes(r.status)).length,
+    completed: statsReservations.filter((r) => r.status === "COMPLETED").length,
   };
 
   return (
@@ -310,9 +304,9 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
 
       <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface px-3 py-2 text-[10px] text-muted">
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-warning/60 bg-warning-soft" /> Menunggu Konfirmasi</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-[#3c536e]/35 bg-[#eef2f7]" /> Menunggu Pembayaran</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-success/35 bg-success-soft" /> Lunas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-success/35 bg-success-soft" /> Dikonfirmasi / Dijadwalkan Ulang</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-line bg-[#f1eee8]" /> Layanan Selesai</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-line bg-bg" /> Dibatalkan / Ditolak</span>
         <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5">
           <input
             type="checkbox"
@@ -326,10 +320,10 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          ["Reservasi", String(dayStats.total)],
-          ["Menunggu Konfirmasi", String(dayStats.requestReceived)],
-          ["Menunggu Pembayaran", String(dayStats.paymentPending)],
-          ["Lunas", String(dayStats.paid)],
+          ["Total Reservasi", String(dayStats.total)],
+          ["Menunggu Konfirmasi", String(dayStats.pending)],
+          ["Dikonfirmasi", String(dayStats.confirmed)],
+          ["Layanan Selesai", String(dayStats.completed)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-md border border-line bg-surface px-3 py-2">
             <p className="text-[9px] font-semibold uppercase tracking-wider text-muted">{label}</p>
@@ -359,7 +353,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
                   <Th>Layanan</Th>
                   <Th>Terapis</Th>
                   <Th>Tempat perawatan</Th>
-                  <Th>Status</Th>
+                  <Th>Status Reservasi &amp; Pembayaran</Th>
                   <Th className="text-right">Total</Th>
                 </tr>
               </thead>
@@ -381,7 +375,14 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
                     <Td className="text-[12px]">{reservation.service.name}</Td>
                     <Td className="text-[11px] text-muted">{reservation.therapists.map((t) => t.therapist.name).join(", ") || "—"}</Td>
                     <Td className="text-[11px] text-muted">{reservation.bed?.name ?? "—"}</Td>
-                    <Td><StatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} /></Td>
+                    <Td>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                        <StatusBadge status={reservation.status} />
+                        <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                        <PaymentBadge status={reservation.paymentStatus} />
+                      </div>
+                    </Td>
                     <Td className="tabular text-right text-[12px]">{nominal(reservation.totalAmount)}</Td>
                   </tr>
                 ))}
@@ -469,7 +470,7 @@ export function CalendarPage({ initialDate }: { initialDate?: string }) {
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-[12px] font-semibold text-fg">{formatDateID(date)}</p>
             <p className="text-[10px] text-muted">
-              {dayReservations.length} reservasi · {dayStats.requestReceived} Menunggu Konfirmasi
+              {dayReservations.length} reservasi · {dayStats.pending} Menunggu Konfirmasi
             </p>
           </div>
           <div className="overflow-auto" style={{ maxHeight: "calc(100vh - 370px)" }}>

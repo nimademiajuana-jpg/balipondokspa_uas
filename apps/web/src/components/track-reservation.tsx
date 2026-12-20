@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, CheckCircle2, Clock, Mail, MapPin, Phone, Search, UserRound, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Mail, MapPin, Phone, Search, UserRound, Users, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CustomerStatusBadge } from "@/components/ui/status-badge";
+import { CustomerStatusBadge, PaymentBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/feedback";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import type { Reservation } from "@/lib/types";
@@ -34,13 +34,13 @@ function ConfirmationNotice({
     return (
       <div className="border-b border-success/25 bg-success-soft/60 px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 text-[13px] font-semibold text-success">
-          <CheckCircle2 className="h-4 w-4" /> Terkonfirmasi
+          <CheckCircle2 className="h-4 w-4" /> Dikonfirmasi
         </p>
         <p className="mt-1 text-[12px] leading-relaxed text-success/90">
           Reservasi Anda sudah dikonfirmasi admin untuk {formatDateID(reservation.date)},{" "}
           {minutesToHHMM(reservation.startMinute)}–{minutesToHHMM(reservation.endMinute)} WITA.
-          Terapis: {reservation.therapists.map((t) => t.therapist.name).join(", ") || "akan ditetapkan"}.
-          Tempat perawatan: {reservation.bed?.name ?? "akan ditetapkan"}.
+          Terapis: {reservation.therapists.map((t) => t.therapist.name).join(", ") || "belum diatur"}.
+          Tempat perawatan: {reservation.bed?.name ?? "belum diatur"}.
         </p>
         <p className="mt-1 text-[11px] text-success/80">Datang sekitar 10 menit sebelum jadwal.</p>
         {contactLine}
@@ -48,16 +48,30 @@ function ConfirmationNotice({
     );
   }
 
-  const reason = reservation.rejectionReason || reservation.cancelReason;
+  const rejected = reservation.status === "REJECTED";
+  const cancelled = reservation.status === "CANCELLED";
+  if (rejected || cancelled) {
+    const reason = rejected ? reservation.rejectionReason : reservation.cancelReason;
+    return (
+      <div className="border-b border-danger/25 bg-danger-soft/50 px-5 py-4 sm:px-6">
+        <p className="flex items-center gap-2 text-[13px] font-semibold text-danger">
+          <XCircle className="h-4 w-4" /> {rejected ? "Ditolak" : "Dibatalkan"}
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed text-danger/90">
+          Reservasi ini {rejected ? "ditolak" : "dibatalkan"}. Alasan: {reason || "tidak disebutkan"}.
+        </p>
+        {contactLine}
+      </div>
+    );
+  }
+
   return (
     <div className="border-b border-warning/30 bg-warning-soft/60 px-5 py-4 sm:px-6">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-[#6f5310]">
         <Clock className="h-4 w-4" /> Menunggu Konfirmasi
       </p>
       <p className="mt-1 text-[12px] leading-relaxed text-[#6f5310]/90">
-        {reason
-          ? `Reservasi belum dapat dikonfirmasi. Alasan: ${reason}`
-          : "Reservasi Anda belum dikonfirmasi admin. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status."}
+        Reservasi Anda belum dikonfirmasi admin. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status.
       </p>
       {contactLine}
     </div>
@@ -163,7 +177,16 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Kode reservasi</p>
               <p className="mt-0.5 font-mono text-lg font-semibold tracking-wide text-fg">{reservation.code}</p>
             </div>
-            <CustomerStatusBadge status={reservation.status} />
+            <div className="flex flex-wrap items-start gap-3">
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                <CustomerStatusBadge status={reservation.status} />
+              </div>
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                <PaymentBadge status={reservation.paymentStatus} />
+              </div>
+            </div>
           </div>
 
           <ConfirmationNotice reservation={reservation} contact={contact} />
@@ -209,13 +232,13 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
                 {reservation.therapists.length > 0 ? (
                   <p className="mt-1 text-sm text-fg">{reservation.therapists.map((t) => t.therapist.name).join(", ")}</p>
                 ) : (
-                  <p className="mt-1 text-sm text-muted">Belum ditetapkan — menunggu konfirmasi admin.</p>
+                  <p className="mt-1 text-sm text-muted">Belum diatur — menunggu konfirmasi admin.</p>
                 )}
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted">Tempat perawatan</p>
                 <p className="mt-1 text-sm text-fg">
-                  {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "Belum ditetapkan"}
+                  {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "Belum diatur"}
                 </p>
               </div>
             </div>

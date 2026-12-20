@@ -550,29 +550,24 @@ adminReportsRouter.get(
 // pergantian halaman otomatis dan ringkasan di bagian bawah.
 // ---------------------------------------------------------------
 
-// Label ringkas agar setiap sel muat satu baris pada tabel landscape.
+// Label status reservasi & pembayaran untuk laporan PDF.
 const PDF_STATUS: Record<string, string> = {
-  PENDING: "Menunggu",
+  PENDING: "Menunggu Konfirmasi",
   CONFIRMED: "Dikonfirmasi",
-  RESCHEDULED: "Dijadwalkan",
-  COMPLETED: "Selesai",
+  RESCHEDULED: "Dijadwalkan Ulang",
+  COMPLETED: "Layanan Selesai",
   REJECTED: "Ditolak",
   CANCELLED: "Dibatalkan",
-};
-
-// Label workflow lengkap khusus untuk keterangan filter di header.
-const PDF_WORKFLOW: Record<string, string> = {
-  REQUEST_RECEIVED: "Request Received",
-  PAYMENT_PENDING: "Payment Pending",
-  PAID: "Paid",
-  SERVICE_COMPLETE: "Service Complete",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
+  // Alias status lama tetap dipetakan ke status reservasi yang setara.
+  REQUEST_RECEIVED: "Menunggu Konfirmasi",
+  PAYMENT_PENDING: "Dikonfirmasi",
+  PAID: "Dikonfirmasi",
+  SERVICE_COMPLETE: "Layanan Selesai",
 };
 
 const PDF_PAYMENT: Record<string, string> = {
-  PAID: "Lunas",
-  UNPAID: "Belum",
+  PAID: "Sudah Dibayar",
+  UNPAID: "Belum Dibayar",
 };
 
 const PDF_METHOD: Record<string, string> = {
@@ -635,11 +630,12 @@ adminReportsRouter.get(
     const doc = new PDFDocument({
       size: "A4",
       layout: "landscape",
-      margins: { top: 30, bottom: 34, left: 28, right: 28 },
+      margins: { top: 34, bottom: 34, left: 28, right: 28 },
       bufferPages: true,
       info: {
-        Title: "Laporan Pembayaran & Pesanan - Bali Pondok Spa",
+        Title: "Laporan Pembayaran & Pesanan - Bali Pondok Spa Ubud",
         Author: settings.spaName,
+        Subject: "Laporan operasional reservasi dan pembayaran",
       },
     });
 
@@ -653,101 +649,115 @@ adminReportsRouter.get(
     const pageHeight = doc.page.height;
     const left = doc.page.margins.left;
     const usableWidth = pageWidth - left - doc.page.margins.right;
-    const bottomLimit = pageHeight - doc.page.margins.bottom - 18;
+    const bottomLimit = pageHeight - doc.page.margins.bottom - 22;
 
     const columns = [
       { key: "no", label: "No", width: 22, align: "center" as const },
       { key: "code", label: "Kode Reservasi", width: 82, align: "left" as const },
-      { key: "date", label: "Tanggal Treatment", width: 62, align: "left" as const },
-      { key: "guestName", label: "Nama Pelanggan", width: 96, align: "left" as const },
-      { key: "serviceName", label: "Package / Treatment", width: 128, align: "left" as const },
-      { key: "guests", label: "Jumlah Orang", width: 36, align: "center" as const },
+      { key: "date", label: "Tanggal Layanan", width: 58, align: "left" as const },
+      { key: "guestName", label: "Nama Pelanggan", width: 84, align: "left" as const },
+      { key: "serviceName", label: "Layanan / Paket", width: 96, align: "left" as const },
+      { key: "guests", label: "Jumlah Tamu", width: 36, align: "center" as const },
       { key: "totalAmount", label: "Total Tagihan", width: 64, align: "right" as const },
       { key: "paidAmount", label: "Jumlah Dibayar", width: 64, align: "right" as const },
-      { key: "method", label: "Metode Pembayaran", width: 58, align: "left" as const },
-      { key: "therapists", label: "Nama Terapis", width: 98, align: "left" as const },
-      { key: "status", label: "Status Reservasi", width: 62, align: "left" as const },
-      { key: "paymentStatus", label: "Status Pembayaran", width: 58, align: "left" as const },
+      { key: "method", label: "Metode Bayar", width: 48, align: "left" as const },
+      { key: "therapists", label: "Nama Terapis", width: 82, align: "left" as const },
+      { key: "status", label: "Status Reservasi", width: 78, align: "left" as const },
+      { key: "paymentStatus", label: "Status Pembayaran", width: 66, align: "left" as const },
     ];
 
     const totalColumnWidth = columns.reduce((sum, column) => sum + column.width, 0);
-    const scale = usableWidth / totalColumnWidth;
+    // Pastikan total lebar kolom tidak pernah melebihi area cetak.
+    const scale = Math.min(1, usableWidth / totalColumnWidth);
     const widths = columns.map((column) => Math.floor(column.width * scale));
+    const tableWidth = widths.reduce((sum, width) => sum + width, 0);
+    const innerWidths = widths.map((width) => width - 6);
 
-    function fitText(text: string, width: number, size: number, bold = false) {
-      doc.font(bold ? "Helvetica-Bold" : "Helvetica").fontSize(size);
-      // Kotak teks memakai lebar width - 6, jadi sisakan margin aman 8px
-      // agar PDFKit tidak membungkus teks karena selisih pembulatan.
-      const limit = width - 8;
-      let value = String(text ?? "");
-      if (doc.widthOfString(value) <= limit) return value;
-      while (value.length > 1 && doc.widthOfString(`${value}…`) > limit) {
-        value = value.slice(0, -1);
-      }
-      return `${value}…`;
-    }
-
-    function drawHeaderRow(y: number) {
-      const headerHeight = 26;
-      doc.rect(left, y, usableWidth, headerHeight).fillAndStroke("#6B4226", "#6B4226");
+    function drawTableHeaderRow(y: number) {
+      const headerHeight = 24;
+      doc.rect(left, y, tableWidth, headerHeight).fill("#6B4226");
       let x = left;
       columns.forEach((column, index) => {
-        const width = widths[index];
         doc
           .fillColor("#FFFFFF")
           .font("Helvetica-Bold")
-          .fontSize(7)
-          .text(column.label, x + 3, y + 5, {
-            width: width - 6,
+          .fontSize(6.8)
+          .text(column.label, x + 3, y + 7, {
+            width: innerWidths[index],
             align: column.align,
             lineBreak: false,
           });
-        x += width;
+        x += widths[index];
       });
-      return y + headerHeight;
+      doc
+        .moveTo(left, y + headerHeight)
+        .lineTo(left + tableWidth, y + headerHeight)
+        .lineWidth(0.6)
+        .strokeColor("#6B4226")
+        .stroke();
+      return y + headerHeight + 2;
     }
 
-    function drawPageHeader() {
+    function drawReportHeader() {
       let y = doc.page.margins.top;
       doc
         .fillColor("#2B1D14")
         .font("Helvetica-Bold")
-        .fontSize(14)
-        .text("LAPORAN PEMBAYARAN & PESANAN — BALI PONDOK SPA", left, y, {
+        .fontSize(15)
+        .text("LAPORAN PEMBAYARAN & PESANAN", left, y, {
           width: usableWidth,
           align: "center",
         });
       y += 20;
       doc
         .fillColor("#6B4226")
-        .font("Helvetica")
-        .fontSize(8)
-        .text(`${settings.spaName} · ${settings.address}`, left, y, {
-          width: usableWidth,
-          align: "center",
-        });
-      y += 13;
-      const periodLabel = ignoreFilters
-        ? "Seluruh data reservasi (tanpa filter)"
-        : q.date
-          ? `Tanggal: ${formatPdfDate(q.date)}`
-          : `Periode: ${formatPdfDate(from)} — ${formatPdfDate(to)}`;
-      const filterBits: string[] = [];
-      if (!ignoreFilters) {
-        if (q.paymentStatus !== "ALL") filterBits.push(`Pembayaran: ${PDF_PAYMENT[q.paymentStatus] ?? q.paymentStatus}`);
-        if (q.status !== "ALL") filterBits.push(`Status: ${PDF_WORKFLOW[q.status] ?? PDF_STATUS[q.status] ?? q.status}`);
-      }
+        .font("Helvetica-Bold")
+        .fontSize(9)
+        .text(`${settings.spaName}`, left, y, { width: usableWidth, align: "center" });
+      y += 12;
       doc
         .fillColor("#5B4A3F")
         .font("Helvetica")
+        .fontSize(7.5)
+        .text(settings.address, left, y, { width: usableWidth, align: "center" });
+      y += 12;
+
+      const periodLabel = ignoreFilters
+        ? "Seluruh data reservasi (tanpa filter)"
+        : q.date
+          ? `Tanggal layanan: ${formatPdfDate(from)}`
+          : q.month && !q.from && !q.to
+            ? `Bulan: ${q.month} (${formatPdfDate(from)} — ${formatPdfDate(to)})`
+            : `Periode: ${formatPdfDate(from)} — ${formatPdfDate(to)}`;
+      const filterBits: string[] = [];
+      if (!ignoreFilters) {
+        if (q.paymentStatus !== "ALL") {
+          filterBits.push(`Status Pembayaran: ${PDF_PAYMENT[q.paymentStatus] ?? q.paymentStatus}`);
+        }
+        if (q.status !== "ALL") {
+          filterBits.push(`Status Reservasi: ${PDF_STATUS[q.status] ?? q.status}`);
+        }
+      }
+      doc
+        .fillColor("#2B1D14")
+        .font("Helvetica")
         .fontSize(8)
         .text(
-          [periodLabel, ...filterBits, `Dicetak: ${formatPdfDateTime(new Date())} WITA`].join("  ·  "),
+          [periodLabel, ...(filterBits.length ? filterBits : ["Semua status reservasi & pembayaran"])].join("  ·  "),
           left,
           y,
           { width: usableWidth, align: "center" },
         );
-      y += 18;
+      y = doc.y + 3;
+      doc
+        .fillColor("#5B4A3F")
+        .font("Helvetica")
+        .fontSize(7.5)
+        .text(`Dicetak: ${formatPdfDateTime(new Date())} WITA  ·  Jumlah data: ${rows.length} reservasi`, left, y, {
+          width: usableWidth,
+          align: "center",
+        });
+      y = doc.y + 6;
       doc
         .moveTo(left, y)
         .lineTo(left + usableWidth, y)
@@ -755,10 +765,14 @@ adminReportsRouter.get(
         .strokeColor("#C9B79C")
         .stroke();
       y += 8;
-      return drawHeaderRow(y) + 4;
+      return y;
     }
 
-    let y = drawPageHeader();
+    function drawDocumentHeader() {
+      return drawTableHeaderRow(drawReportHeader()) + 2;
+    }
+
+    let y = drawDocumentHeader();
 
     if (rows.length === 0) {
       doc
@@ -766,17 +780,14 @@ adminReportsRouter.get(
         .font("Helvetica-Oblique")
         .fontSize(10)
         .text("Tidak ada reservasi pada filter yang dipilih.", left, y + 20, {
-          width: usableWidth,
+          width: tableWidth,
           align: "center",
         });
+      y += 44;
     }
 
+    const bodyFontSize = 7.4;
     rows.forEach((row, index) => {
-      const lineHeight = 18;
-      if (y + lineHeight > bottomLimit) {
-        doc.addPage();
-        y = drawPageHeader();
-      }
       const values: Record<string, string> = {
         no: String(index + 1),
         code: row.code,
@@ -784,74 +795,102 @@ adminReportsRouter.get(
         guestName: row.guestName,
         serviceName: row.serviceName,
         guests: String(row.guests),
-        totalAmount: money(row.totalAmount),
-        paidAmount: money(row.paidAmount),
+        totalAmount: `Rp ${money(row.totalAmount)}`,
+        paidAmount: `Rp ${money(row.paidAmount)}`,
         method: row.method,
         therapists: row.therapists,
         status: row.status,
         paymentStatus: row.paymentStatus,
       };
+
+      // Hitung tinggi baris dari sel yang paling banyak membungkus teks.
+      let contentHeight = 0;
+      columns.forEach((column, columnIndex) => {
+        doc.font("Helvetica").fontSize(bodyFontSize);
+        const height = doc.heightOfString(values[column.key] ?? "", {
+          width: innerWidths[columnIndex],
+          align: column.align,
+          lineGap: 1,
+        });
+        if (height > contentHeight) contentHeight = height;
+      });
+      const rowHeight = Math.max(16, Math.ceil(contentHeight) + 8);
+
+      if (y + rowHeight > bottomLimit) {
+        doc.addPage();
+        y = drawDocumentHeader();
+      }
+
       if (index % 2 === 0) {
-        doc.rect(left, y, usableWidth, lineHeight).fill("#F7F1E8");
+        doc.rect(left, y, tableWidth, rowHeight).fill("#F8F3EC");
       }
       let x = left;
       columns.forEach((column, columnIndex) => {
-        const width = widths[columnIndex];
         doc
           .fillColor("#2B1D14")
           .font("Helvetica")
-          .fontSize(7.5)
-          .text(fitText(values[column.key] ?? "", width, 7.5), x + 3, y + 5, {
-            width: width - 6,
+          .fontSize(bodyFontSize)
+          .text(values[column.key] ?? "", x + 3, y + 4, {
+            width: innerWidths[columnIndex],
             align: column.align,
-            lineBreak: false,
+            lineGap: 1,
           });
-        x += width;
+        x += widths[columnIndex];
       });
       doc
-        .moveTo(left, y + lineHeight)
-        .lineTo(left + usableWidth, y + lineHeight)
+        .moveTo(left, y + rowHeight)
+        .lineTo(left + tableWidth, y + rowHeight)
         .lineWidth(0.4)
         .strokeColor("#E3D6C3")
         .stroke();
-      y += lineHeight;
+      y += rowHeight;
     });
 
     // Ringkasan di bagian bawah; pindah halaman bila ruang tidak cukup.
-    if (y + 74 > bottomLimit) {
+    if (y + 78 > bottomLimit) {
       doc.addPage();
-      y = doc.page.margins.top;
+      y = drawReportHeader();
+      y += 12;
+      doc
+        .fillColor("#2B1D14")
+        .font("Helvetica-Bold")
+        .fontSize(9)
+        .text("Ringkasan Laporan", left, y, { width: tableWidth });
+      y += 16;
+    } else {
+      y += 12;
+      doc
+        .moveTo(left, y)
+        .lineTo(left + tableWidth, y)
+        .lineWidth(1)
+        .strokeColor("#C9B79C")
+        .stroke();
+      y += 8;
     }
-    y += 12;
-    doc
-      .moveTo(left, y)
-      .lineTo(left + usableWidth, y)
-      .lineWidth(1)
-      .strokeColor("#C9B79C")
-      .stroke();
-    y += 8;
 
-    const summaryWidth = Math.min(340, usableWidth * 0.55);
-    const summaryX = left + usableWidth - summaryWidth;
+    const summaryWidth = Math.min(300, tableWidth * 0.5);
+    const summaryX = left + tableWidth - summaryWidth;
     const summaryRows: [string, number][] = [
-      ["Jumlah pesanan", rows.length],
+      ["Jumlah reservasi", rows.length],
       ["Total tagihan", totalBilled],
-      ["Total uang masuk", totalPaid],
+      ["Total pembayaran diterima", totalPaid],
     ];
     summaryRows.forEach(([label, value], summaryIndex) => {
       const isLast = summaryIndex === summaryRows.length - 1;
+      const isMoney = label !== "Jumlah reservasi";
       doc
         .fillColor(isLast ? "#6B4226" : "#5B4A3F")
         .font(isLast ? "Helvetica-Bold" : "Helvetica")
         .fontSize(isLast ? 9 : 8.5)
-        .text(label, summaryX, y, { width: 150, align: "left" });
+        .text(label, summaryX, y, { width: 170, align: "left", lineBreak: false });
       doc
         .fillColor("#2B1D14")
         .font("Helvetica-Bold")
         .fontSize(isLast ? 9.5 : 8.5)
-        .text(isLast ? money(value) : value.toLocaleString("id-ID"), summaryX + 150, y, {
-          width: summaryWidth - 150,
+        .text(isMoney ? `Rp ${money(value)}` : String(value), summaryX + 170, y, {
+          width: summaryWidth - 170,
           align: "right",
+          lineBreak: false,
         });
       y += 15;
     });
@@ -859,13 +898,14 @@ adminReportsRouter.get(
       .fillColor("#7A6A5E")
       .font("Helvetica-Oblique")
       .fontSize(7)
-      .text(`Total tagihan dalam Rupiah. Total uang masuk hanya menjumlahkan pembayaran yang tercatat.`, left, y + 2, {
-        width: usableWidth - summaryWidth - 12,
-      });
+      .text(
+        "Seluruh nominal dalam Rupiah. Total tagihan menjumlahkan semua reservasi pada hasil filter; total pembayaran diterima hanya menjumlahkan pembayaran yang sudah dicatat.",
+        left,
+        y - 30,
+        { width: Math.max(160, tableWidth - summaryWidth - 12) },
+      );
 
     const range = doc.bufferedPageRange();
-    // Footer harus berada di dalam batas bawah halaman; jika melewati
-    // margin bawah, PDFKit menambahkan halaman baru secara otomatis.
     const footerY = pageHeight - doc.page.margins.bottom - 16;
     for (let pageIndex = 0; pageIndex < range.count; pageIndex += 1) {
       doc.switchToPage(range.start + pageIndex);
@@ -873,21 +913,17 @@ adminReportsRouter.get(
         .fillColor("#8A7A6C")
         .font("Helvetica")
         .fontSize(7)
+        .text("Bali Pondok Spa Ubud — Laporan Pembayaran & Pesanan", left, footerY, {
+          width: tableWidth,
+          align: "left",
+          lineBreak: false,
+        })
         .text(
           `Halaman ${pageIndex + 1} dari ${range.count}`,
           left,
           footerY,
-          { width: usableWidth, align: "right", lineBreak: false },
+          { width: tableWidth, align: "right", lineBreak: false },
         );
-      doc
-        .fillColor("#8A7A6C")
-        .font("Helvetica")
-        .fontSize(7)
-        .text("Bali Pondok Spa — Laporan Pembayaran & Pesanan", left, footerY, {
-          width: usableWidth,
-          align: "left",
-          lineBreak: false,
-        });
     }
 
     doc.end();

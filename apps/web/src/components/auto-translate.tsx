@@ -57,10 +57,15 @@ export function AutoTranslate() {
       { re: /^Ringkasan (\d+) tempat perawatan aktif$/, replace: (m) => `Summary of ${m[1]} active treatment rooms` },
       { re: /^(\d+) reservasi · (\d+) Menunggu Konfirmasi$/, replace: (m) => `${m[1]} bookings · ${m[2]} pending confirmation` },
       { re: /^Daftar tempat perawatan \((\d+)\)$/, replace: (m) => `Treatment room list (${m[1]})` },
+      { re: /^Sudah Dibayar \((\d+)\)$/, replace: (m) => `Paid (${m[1]})` },
       { re: /^Lunas \((\d+)\)$/, replace: (m) => `Paid (${m[1]})` },
       { re: /^Belum Dibayar \((\d+)\)$/, replace: (m) => `Unpaid (${m[1]})` },
       // Composed phrases rendered as one template literal.
+      { re: /^(\d+) menunggu konfirmasi · (\d+) belum dibayar$/, replace: (m) => `${m[1]} awaiting confirmation · ${m[2]} unpaid` },
       { re: /^(\d+) menunggu konfirmasi · (\d+) menunggu pembayaran$/, replace: (m) => `${m[1]} awaiting confirmation · ${m[2]} awaiting payment` },
+      { re: /^(\d+) transaksi Sudah Dibayar tercatat$/, replace: (m) => `${m[1]} paid transactions recorded` },
+      { re: /^(\d+) reservasi aktif belum dibayar$/, replace: (m) => `${m[1]} active bookings unpaid` },
+      { re: /^Total (Rp.+) yang belum dibayar\.$/, replace: (m) => `Total ${m[1]} unpaid.` },
       { re: /^Bulan ini total (Rp.+)$/, replace: (m) => `This month total ${m[1]}` },
       { re: /^Dari (\d+) reservasi yang dijadwalkan hari ini\.$/, replace: (m) => `From ${m[1]} ${m[1] === "1" ? "booking" : "bookings"} scheduled today.` },
       { re: /^Reservasi menunggu konfirmasi \((\d+)\)$/, replace: (m) => `Bookings awaiting confirmation (${m[1]})` },
@@ -114,9 +119,16 @@ export function AutoTranslate() {
       out = out.replace(/\bMenunggu Konfirmasi\b/g, "Pending confirmation");
       out = out.replace(/\bMenunggu Pembayaran\b/g, "Pending payment");
       out = out.replace(/\bTerkonfirmasi\./g, "Confirmed.");
+      out = out.replace(/\bDikonfirmasi\./g, "Confirmed.");
       out = out.replace(/\bLayanan Selesai\b/g, "Service Completed");
+      out = out.replace(/\bLayanan selesai\b/g, "Service completed");
+      out = out.replace(/\bSudah Dibayar\b/g, "Paid");
       out = out.replace(/\bBelum Dibayar\b/g, "Unpaid");
+      out = out.replace(/\bDitolak\b/g, "Rejected");
+      out = out.replace(/\bDibatalkan\b/g, "Cancelled");
       out = out.replace(/\bTerkonfirmasi\b/g, "Confirmed");
+      out = out.replace(/\bStatus pembayaran:/g, "Payment status:");
+      out = out.replace(/\bStatus reservasi:/g, "Reservation status:");
       out = out.replace(/\bKewarganegaraan\b/g, "Nationality");
       out = out.replace(/\bTempat perawatan\b/g, "Treatment room");
       out = out.replace(/\btempat perawatan\b/g, "treatment room");
@@ -143,7 +155,8 @@ export function AutoTranslate() {
       out = out.replace(/Reservasi belum dapat dikonfirmasi\./g, "Booking cannot be confirmed yet.");
       out = out.replace(/Reservasi Anda belum dikonfirmasi admin\. Admin akan memeriksa ketersediaan terapis dan tempat perawatan, lalu memperbarui status\./g, "Your booking has not been confirmed by admin yet. Admin will check therapist and treatment room availability, then update the status.");
       out = out.replace(/\bakan ditetapkan\b/g, "to be assigned");
-      out = out.replace(/\bbelum ditetapkan\b/g, "not assigned yet");
+      out = out.replace(/\bbelum ditetapkan\b/g, "not set yet");
+      out = out.replace(/\bbelum diatur\b/g, "not set yet");
       out = out.replace(/\bbelum ditugaskan\b/g, "not yet assigned");
       out = out.replace(/\btidak disebutkan\b/g, "not specified");
       out = out.replace(/\bDaftar jadwal\b/g, "Schedule list");

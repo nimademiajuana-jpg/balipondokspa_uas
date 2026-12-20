@@ -59,7 +59,7 @@ adminMasterRouter.get(
           where: { reservation: { date: today, status: { in: ["CONFIRMED", "RESCHEDULED"] } } },
           include: {
             reservation: {
-              select: { id: true, code: true, service: true, startMinute: true, endMinute: true, status: true },
+              select: { id: true, code: true, service: true, startMinute: true, endMinute: true, status: true, paymentStatus: true },
             },
           },
         },
@@ -214,6 +214,7 @@ adminMasterRouter.get(
                 startMinute: true,
                 endMinute: true,
                 status: true,
+                paymentStatus: true,
                 service: { select: { name: true } },
               },
             },

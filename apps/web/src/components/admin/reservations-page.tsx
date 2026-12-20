@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
 import { PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
-import { workflowStatus } from "@/lib/status";
 import { AdminCard, TableShell, Td, Th } from "@/components/admin/ui";
 import { ReservationDetailModal } from "@/components/admin/reservation-detail";
 import { CreateReservationModal } from "@/components/admin/create-reservation-modal";
@@ -26,23 +25,38 @@ type ListResponse = {
   reservations: Reservation[];
   pagination: { page: number; perPage: number; total: number; pages: number };
   counts: Record<string, number>;
-  workflowCounts: Record<string, number>;
 };
 
 const STATUS_OPTIONS = [
-  ["ALL", "Semua status"],
-  ["REQUEST_RECEIVED", "Menunggu Konfirmasi"],
-  ["PAYMENT_PENDING", "Menunggu Pembayaran"],
-  ["PAID", "Lunas"],
-  ["SERVICE_COMPLETE", "Layanan Selesai"],
+  ["ALL", "Semua status reservasi"],
+  ["PENDING", "Menunggu Konfirmasi"],
+  ["CONFIRMED", "Dikonfirmasi"],
+  ["RESCHEDULED", "Dijadwalkan Ulang"],
+  ["COMPLETED", "Layanan Selesai"],
   ["REJECTED", "Ditolak"],
   ["CANCELLED", "Dibatalkan"],
 ] as const;
 
+const PAYMENT_OPTIONS = [
+  ["ALL", "Semua status pembayaran"],
+  ["UNPAID", "Belum Dibayar"],
+  ["PAID", "Sudah Dibayar"],
+] as const;
+
+const SUMMARY_CARDS: [string, string, string][] = [
+  ["PENDING", "Menunggu Konfirmasi", "border-warning/30 bg-warning-soft text-[#6f5310]"],
+  ["CONFIRMED", "Dikonfirmasi", "border-[#3c536e]/25 bg-[#eef2f7] text-[#33485e]"],
+  ["RESCHEDULED", "Dijadwalkan Ulang", "border-[#3c536e]/25 bg-[#eef2f7] text-[#33485e]"],
+  ["COMPLETED", "Layanan Selesai", "border-success/25 bg-success-soft text-success"],
+  ["REJECTED", "Ditolak", "border-danger/20 bg-danger-soft text-danger"],
+  ["CANCELLED", "Dibatalkan", "border-danger/20 bg-danger-soft text-danger"],
+];
+
 export function ReservationsPage({ initialSearch = "" }: { initialSearch?: string }) {
   const [search, setSearch] = useState(initialSearch);
   const [debounced, setDebounced] = useState(initialSearch.trim());
-  const [workflow, setWorkflow] = useState("ALL");
+  const [status, setStatus] = useState("ALL");
+  const [paymentStatus, setPaymentStatus] = useState("ALL");
   const [date, setDate] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ListResponse | null>(null);
@@ -58,7 +72,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
 
   useEffect(() => {
     setPage(1);
-  }, [debounced, workflow, date]);
+  }, [debounced, status, paymentStatus, date]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,7 +80,8 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
     try {
       const params = new URLSearchParams({ page: String(page), perPage: "20" });
       if (debounced) params.set("search", debounced);
-      if (workflow !== "ALL") params.set("workflow", workflow);
+      if (status !== "ALL") params.set("status", status);
+      if (paymentStatus !== "ALL") params.set("paymentStatus", paymentStatus);
       if (date) params.set("date", date);
       const response = await apiFetch<ListResponse>(`/api/admin/reservations?${params.toString()}`);
       setData(response);
@@ -75,7 +90,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
     } finally {
       setLoading(false);
     }
-  }, [page, debounced, workflow, date]);
+  }, [page, debounced, status, paymentStatus, date]);
 
   useEffect(() => {
     void load();
@@ -84,7 +99,8 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
   function resetFilters() {
     setSearch("");
     setDebounced("");
-    setWorkflow("ALL");
+    setStatus("ALL");
+    setPaymentStatus("ALL");
     setDate("");
   }
 
@@ -101,8 +117,8 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
     void load();
   }
 
-  const counts = data?.workflowCounts ?? {};
-  const hasFilters = !!debounced || workflow !== "ALL" || !!date;
+  const counts = data?.counts ?? {};
+  const hasFilters = !!debounced || status !== "ALL" || paymentStatus !== "ALL" || !!date;
 
   return (
     <div className="space-y-5">
@@ -118,14 +134,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
       />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          ["REQUEST_RECEIVED", "Menunggu Konfirmasi", "border-warning/30 bg-warning-soft text-[#6f5310]"],
-          ["PAYMENT_PENDING", "Menunggu Pembayaran", "border-[#3c536e]/25 bg-[#eef2f7] text-[#33485e]"],
-          ["PAID", "Lunas", "border-success/25 bg-success-soft text-success"],
-          ["SERVICE_COMPLETE", "Layanan Selesai", "border-line bg-[#f1eee8] text-muted"],
-          ["REJECTED", "Ditolak", "border-danger/20 bg-danger-soft text-danger"],
-          ["CANCELLED", "Dibatalkan", "border-danger/20 bg-danger-soft text-danger"],
-        ].map(([key, label, className]) => (
+        {SUMMARY_CARDS.map(([key, label, className]) => (
           <div key={key} className={`rounded-md border px-3 py-2 ${className}`}>
             <p className="tabular text-lg font-semibold leading-none">{counts[key] ?? 0}</p>
             <p className="mt-1 text-[10px] font-medium uppercase tracking-wider opacity-80">{label}</p>
@@ -145,14 +154,24 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
               aria-label="Cari reservasi"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Select
-              value={workflow}
-              onChange={(e) => setWorkflow(e.target.value)}
-              aria-label="Filter status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              aria-label="Filter status reservasi"
               className="min-w-[170px]"
             >
               {STATUS_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </Select>
+            <Select
+              value={paymentStatus}
+              onChange={(e) => setPaymentStatus(e.target.value)}
+              aria-label="Filter status pembayaran"
+              className="min-w-[170px]"
+            >
+              {PAYMENT_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
             </Select>
@@ -183,7 +202,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
             title={hasFilters ? "Tidak ada reservasi yang cocok" : "Belum ada reservasi"}
             description={
               hasFilters
-                ? "Ubah kata kunci, status, atau tanggal untuk melihat reservasi lain."
+                ? "Ubah kata kunci, status reservasi, status pembayaran, atau tanggal untuk melihat reservasi lain."
                 : "Reservasi dari pelanggan akan muncul di sini."
             }
             action={
@@ -203,7 +222,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
                 <Th>Layanan</Th>
                 <Th>Jadwal</Th>
                 <Th>Tempat perawatan</Th>
-                <Th>Status</Th>
+                <Th>Status Reservasi &amp; Pembayaran</Th>
               </tr>
             </thead>
             <tbody>
@@ -235,7 +254,7 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
                   </Td>
                   <Td>
                     <p className="max-w-[150px] truncate text-fg">
-                      {reservation.bed?.name ?? <span className="text-muted">Belum ditetapkan</span>}
+                      {reservation.bed?.name ?? <span className="text-muted">Belum diatur</span>}
                     </p>
                     <p className="mt-0.5 max-w-[150px] truncate text-[11px] text-muted">
                       {reservation.therapists.length
@@ -245,9 +264,9 @@ export function ReservationsPage({ initialSearch = "" }: { initialSearch?: strin
                   </Td>
                   <Td>
                     <div className="flex flex-col items-start gap-1">
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Reservasi</span>
-                      <StatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} />
-                      <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Pembayaran</span>
+                      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                      <StatusBadge status={reservation.status} />
+                      <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
                       <PaymentBadge status={reservation.paymentStatus} />
                       <span className="tabular mt-0.5 text-[11px] text-muted">{nominal(reservation.totalAmount)}</span>
                     </div>

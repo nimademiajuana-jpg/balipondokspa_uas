@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
-import { CustomerStatusBadge } from "@/components/ui/status-badge";
+import { CustomerStatusBadge, PaymentBadge } from "@/components/ui/status-badge";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import { isDemoMode } from "@/lib/demo-mode";
 import type { AuthUser, Reservation } from "@/lib/types";
@@ -240,7 +240,7 @@ export function AccountView({
                 <span>Treatment</span>
                 <span>Jadwal</span>
                 <span>Terapis / tempat perawatan</span>
-                <span>Status</span>
+                <span>Status Reservasi &amp; Pembayaran</span>
                 <span className="text-right">Aksi</span>
               </div>
               <ul className="divide-y divide-line">
@@ -261,10 +261,13 @@ export function AccountView({
                       </div>
                       <div className="hidden text-[12px] text-muted md:block">
                         <p>{reservation.therapists.length ? reservation.therapists.map((t) => t.therapist.name).join(", ") : "Belum ditugaskan"}</p>
-                        <p className="mt-0.5">{reservation.bed ? reservation.bed.name : "Tempat perawatan belum ditetapkan"}</p>
+                        <p className="mt-0.5">{reservation.bed ? reservation.bed.name : "Tempat perawatan belum diatur"}</p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
                         <CustomerStatusBadge status={reservation.status} />
+                        <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                        <PaymentBadge status={reservation.paymentStatus} />
                       </div>
                       <div className="flex items-center gap-2 md:justify-end">
                         <Button size="sm" variant="secondary" onClick={() => setSelected(reservation)}>
@@ -366,8 +369,15 @@ export function AccountView({
       >
         {selected ? (
           <div className="space-y-5 text-sm">
-            <div className="flex flex-wrap gap-2">
-              <CustomerStatusBadge status={selected.status} />
+            <div className="flex flex-wrap items-start gap-3">
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                <CustomerStatusBadge status={selected.status} />
+              </div>
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                <PaymentBadge status={selected.paymentStatus} />
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -385,7 +395,7 @@ export function AccountView({
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted">Tempat perawatan</p>
-                <p className="mt-0.5 text-fg">{selected.bed ? `${selected.bed.name}${selected.bed.area ? ` · ${selected.bed.area}` : ""}` : "Belum ditetapkan"}</p>
+                <p className="mt-0.5 text-fg">{selected.bed ? `${selected.bed.name}${selected.bed.area ? ` · ${selected.bed.area}` : ""}` : "Belum diatur"}</p>
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted">Total</p>
@@ -406,7 +416,7 @@ export function AccountView({
               <p className="rounded-md border border-danger/20 bg-danger-soft px-3 py-2 text-[12px] text-danger">Alasan batal: {selected.cancelReason}</p>
             ) : null}
             <p className="rounded-md border border-line bg-bg px-3 py-2 text-[12px] leading-relaxed text-muted">
-              Pembatalan mandiri hanya tersedia sebelum jadwal dimulai dan selama reservasi belum lunas.
+              Pembatalan mandiri hanya tersedia sebelum jadwal dimulai dan selama reservasi belum dibayar.
             </p>
           </div>
         ) : null}

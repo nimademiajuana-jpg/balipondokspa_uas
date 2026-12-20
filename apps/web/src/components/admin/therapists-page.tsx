@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
-import { Badge } from "@/components/ui/status-badge";
+import { Badge, PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { AdminCard, TableShell, Td, Th } from "@/components/admin/ui";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import type { Therapist } from "@/lib/types";
@@ -50,7 +50,7 @@ type BoardData = {
     name: string;
     schedule: { startMinute: number; endMinute: number } | null;
     timeOff: { reason: string | null; startMinute: number | null; endMinute: number | null } | null;
-    assignments: { id: string; code: string; guestName: string; startMinute: number; endMinute: number; status: string; service: { name: string } }[];
+    assignments: { id: string; code: string; guestName: string; startMinute: number; endMinute: number; status: string; paymentStatus: string; service: { name: string } }[];
   }[];
 };
 
@@ -186,10 +186,18 @@ export function TherapistsPage() {
                     {therapist.assignments && therapist.assignments.length > 0 ? (
                       <div className="space-y-0.5">
                         {therapist.assignments.map((a) => (
-                          <p key={a.reservation.id} className="text-[11px] text-fg">
-                            <span className="tabular font-semibold text-brand">{minutesToHHMM(a.reservation.startMinute)}</span>{" "}
-                            {a.reservation.service.name}
-                          </p>
+                          <div key={a.reservation.id} className="space-y-1 border-b border-line/60 pb-1.5 last:border-0 last:pb-0">
+                            <p className="text-[11px] text-fg">
+                              <span className="tabular font-semibold text-brand">{minutesToHHMM(a.reservation.startMinute)}</span>{" "}
+                              {a.reservation.service.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                              <StatusBadge status={a.reservation.status} />
+                              <span className="ml-1 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                              <PaymentBadge status={a.reservation.paymentStatus} />
+                            </div>
+                          </div>
                         ))}
                       </div>
                     ) : (
@@ -290,10 +298,20 @@ export function TherapistsPage() {
                     <p className="rounded border border-dashed border-line px-2.5 py-2 text-[11px] text-muted">Belum ada penugasan</p>
                   ) : (
                     therapist.assignments.map((assignment) => (
-                      <div key={assignment.id} className="flex items-center gap-2 rounded border border-line bg-bg/50 px-2.5 py-1.5">
-                        <span className="tabular text-[11px] font-semibold text-brand">{minutesToHHMM(assignment.startMinute)}</span>
-                        <span className="min-w-0 flex-1 truncate text-[11px] text-fg">{assignment.service.name}</span>
-                        <span className="text-[10px] text-muted">{assignment.code}</span>
+                      <div key={assignment.id} className="rounded border border-line bg-bg/50 px-2.5 py-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="tabular text-[11px] font-semibold text-brand">{minutesToHHMM(assignment.startMinute)}</span>
+                          <span className="min-w-0 flex-1 truncate text-[11px] text-fg">{assignment.service.name}</span>
+                          <span className="shrink-0 text-[10px] text-muted">{assignment.code}</span>
+                        </div>
+                        {assignment.paymentStatus ? (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                            <StatusBadge status={assignment.status} />
+                            <span className="ml-1 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                            <PaymentBadge status={assignment.paymentStatus} />
+                          </div>
+                        ) : null}
                       </div>
                     ))
                   )}

@@ -20,9 +20,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Modal } from "@/components/ui/dialog";
-import { BookingStatusBadge, PaymentBadge } from "@/components/ui/status-badge";
+import { PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { apiFetch, errorMessage } from "@/lib/api-client";
-import { workflowStatus } from "@/lib/status";
+import { reservationStatus } from "@/lib/status";
 import type { Availability, Reservation, Service } from "@/lib/types";
 import {
   formatDateID,
@@ -60,10 +60,10 @@ function buildWhatsappMessage(reservation: Reservation) {
   const therapists = reservation.therapists.map((row) => row.therapist.name).join(", ") || "Belum ditugaskan";
   const bed = reservation.bed
     ? `${reservation.bed.name}${reservation.bed.area ? ` (${reservation.bed.area})` : ""}`
-    : "Belum ditetapkan";
+    : "Belum diatur";
   const paid = reservation.paymentStatus === "PAID";
   const paymentLine = paid
-    ? `Pembayaran: Lunas${reservation.payment ? ` — ${rupiah(reservation.payment.amount)} (${paymentMethodLabel(reservation.payment.method)})` : ""}`
+    ? `Pembayaran: Sudah Dibayar${reservation.payment ? ` — ${rupiah(reservation.payment.amount)} (${paymentMethodLabel(reservation.payment.method)})` : ""}`
     : `Pembayaran: Belum Dibayar — total ${rupiah(reservation.totalAmount)} (dibayar di lokasi)`;
   return [
     `Halo ${reservation.guestName}, berikut konfirmasi reservasi Anda di Bali Pondok Spa.`,
@@ -330,7 +330,7 @@ export function ReservationDetailModal({
           method: "POST",
           body: JSON.stringify({ amount: reservation.totalAmount, method, paidAt: iso }),
         }).then((r) => r.reservation),
-      "Pembayaran dicatat lunas.",
+      "Pembayaran dicatat sebagai Sudah Dibayar.",
     );
   }
 
@@ -441,9 +441,15 @@ export function ReservationDetailModal({
     >
       {reservation ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap gap-1.5">
-            <BookingStatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} />
-            <PaymentBadge status={reservation.paymentStatus} />
+          <div className="flex flex-wrap items-start gap-3">
+            <div className="flex flex-col items-start gap-1">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+              <StatusBadge status={reservation.status} />
+            </div>
+            <div className="flex flex-col items-start gap-1">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+              <PaymentBadge status={reservation.paymentStatus} />
+            </div>
           </div>
 
           <ReservationFlow reservation={reservation} />
@@ -501,7 +507,7 @@ export function ReservationDetailModal({
                           : "bg-surface text-muted hover:bg-bg"
                       }`}
                     >
-                      {value === "PAID" ? "Lunas" : "Belum Dibayar"}
+                      {value === "PAID" ? "Sudah Dibayar" : "Belum Dibayar"}
                     </button>
                   );
                 })}
@@ -678,7 +684,7 @@ export function ReservationDetailModal({
               <p className="mt-1">
                 Terapis: {reservation.therapists.map((row) => row.therapist.name).join(", ") || "belum ditugaskan"}
               </p>
-              <p>Tempat perawatan: {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "belum ditetapkan"}</p>
+              <p>Tempat perawatan: {reservation.bed ? `${reservation.bed.name}${reservation.bed.area ? ` · ${reservation.bed.area}` : ""}` : "belum diatur"}</p>
             </div>
           )}
 
@@ -723,7 +729,7 @@ export function ReservationDetailModal({
                 </Button>
                 {whatsappOpened ? (
                   <Button size="sm" variant="secondary" onClick={() => void recordWhatsappConfirmation()} loading={busy}>
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai sudah dikirim &amp; Terkonfirmasi
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Tandai sudah dikirim &amp; Dikonfirmasi
                   </Button>
                 ) : null}
                 {whatsappMessage && reservation.guestPhone ? (
@@ -739,7 +745,7 @@ export function ReservationDetailModal({
               </div>
               <p className="mt-2 text-[10px] leading-relaxed text-muted">
                 Membuka WhatsApp tidak mengubah status reservasi. Konfirmasi tercatat hanya setelah tombol Tandai
-                sudah dikirim &amp; Terkonfirmasi ditekan.
+                sudah dikirim &amp; Dikonfirmasi ditekan.
               </p>
             </div>
           ) : null}
@@ -881,7 +887,7 @@ export function ReservationDetailModal({
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Button size="sm" onClick={recordPayment} loading={busy}>
-                  <CircleDollarSign className="h-3.5 w-3.5" /> Tandai lunas {rupiah(reservation.totalAmount)}
+                  <CircleDollarSign className="h-3.5 w-3.5" /> Tandai Sudah Dibayar {rupiah(reservation.totalAmount)}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setAction(null)}>Batal</Button>
               </div>
@@ -903,7 +909,7 @@ export function ReservationDetailModal({
             <div className="rounded-md border border-danger/25 bg-danger-soft/30 p-4">
               <p className="text-[13px] font-semibold text-fg">Batalkan reservasi</p>
               <p className="mt-0.5 text-[11px] text-muted">
-                Pelanggan akan menerima notifikasi pembatalan beserta alasannya. Reservasi yang sudah lunas tidak dapat dibatalkan.
+                Pelanggan akan menerima notifikasi pembatalan beserta alasannya. Reservasi yang sudah dibayar tidak dapat dibatalkan.
               </p>
               <Field label="Alasan pembatalan" htmlFor="cancel-reason" required className="mt-2">
                 <Textarea
@@ -937,9 +943,9 @@ export function ReservationDetailModal({
               </div>
             ) : (
               <div className="rounded-md border border-warning/30 bg-warning-soft/50 p-4">
-                <p className="text-[13px] font-semibold text-[#6f5310]">Menunggu Pembayaran</p>
+                <p className="text-[13px] font-semibold text-[#6f5310]">Pembayaran Belum Dibayar</p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-[#6f5310]/90">
-                  Catat pembayaran pelanggan terlebih dahulu. Reservasi baru dapat ditandai Layanan Selesai setelah pembayaran berstatus Lunas.
+                  Catat pembayaran pelanggan terlebih dahulu. Reservasi baru dapat ditandai Layanan Selesai setelah pembayaran berstatus Sudah Dibayar.
                 </p>
               </div>
             )
@@ -947,7 +953,7 @@ export function ReservationDetailModal({
 
           {reservation.status === "COMPLETED" ? (
             <div className="rounded-md border border-line bg-bg/50 px-4 py-3 text-[12px] text-muted">
-              Layanan selesai. Pembayaran: <strong className="text-fg">{reservation.paymentStatus === "PAID" ? "Lunas" : "Belum Dibayar"}</strong>.
+              Layanan selesai. Status pembayaran: <strong className="text-fg">{reservation.paymentStatus === "PAID" ? "Sudah Dibayar" : "Belum Dibayar"}</strong>.
               Catatan pembayaran dapat dilakukan dari tombol “Catat bayar”.
             </div>
           ) : null}
@@ -975,7 +981,6 @@ export function ReservationDetailModal({
 }
 
 function ReservationFlow({ reservation }: { reservation: Reservation }) {
-  const workflow = workflowStatus(reservation);
   const adminConfirmed = ["CONFIRMED", "RESCHEDULED", "COMPLETED"].includes(reservation.status);
   const paid = reservation.paymentStatus === "PAID";
   const complete = reservation.status === "COMPLETED";
@@ -983,7 +988,7 @@ function ReservationFlow({ reservation }: { reservation: Reservation }) {
   const therapists = reservation.therapists.map((t) => t.therapist.name).join(", ");
 
   const steps = [
-    { label: "Permintaan Diterima", done: true, active: workflow.key === "REQUEST_RECEIVED" },
+    { label: "Permintaan Diterima", done: true, active: reservation.status === "PENDING" },
     { label: "Dikonfirmasi Admin", done: adminConfirmed, active: reservation.status === "PENDING" },
     { label: "Pembayaran", done: paid, active: adminConfirmed && !paid && !complete },
     { label: "Layanan Selesai", done: complete, active: adminConfirmed && paid && !complete },
@@ -994,12 +999,12 @@ function ReservationFlow({ reservation }: { reservation: Reservation }) {
       return "Menunggu Konfirmasi. Reservasi sudah diterima dan sedang menunggu konfirmasi admin; jadwal belum menjadi jadwal pasti.";
     }
     if (adminConfirmed) {
-      return `Terkonfirmasi. ${formatDateID(reservation.date)}, ${minutesToHHMM(reservation.startMinute)}–${minutesToHHMM(reservation.endMinute)} WITA. Terapis: ${therapists || "akan ditetapkan"}. Tempat perawatan: ${reservation.bed?.name ?? "akan ditetapkan"}.`;
+      return `Dikonfirmasi. ${formatDateID(reservation.date)}, ${minutesToHHMM(reservation.startMinute)}–${minutesToHHMM(reservation.endMinute)} WITA. Terapis: ${therapists || "belum diatur"}. Tempat perawatan: ${reservation.bed?.name ?? "belum diatur"}.`;
     }
     if (reservation.status === "REJECTED") {
-      return `Menunggu Konfirmasi. Alasan: ${reservation.rejectionReason || "tidak disebutkan"}.`;
+      return `Ditolak. Alasan: ${reservation.rejectionReason || "tidak disebutkan"}.`;
     }
-    return `Menunggu Konfirmasi. Alasan: ${reservation.cancelReason || "tidak disebutkan"}.`;
+    return `Dibatalkan. Alasan: ${reservation.cancelReason || "tidak disebutkan"}.`;
   })();
 
   const confirmationInfo = (() => {
@@ -1040,7 +1045,7 @@ function ReservationFlow({ reservation }: { reservation: Reservation }) {
         ))}
         {stopped ? (
           <span className="rounded-full border border-danger/20 bg-danger-soft px-2 py-0.5 text-[9px] font-semibold text-danger">
-            {workflow.label}
+            {reservationStatus(reservation.status).label}
           </span>
         ) : null}
       </div>

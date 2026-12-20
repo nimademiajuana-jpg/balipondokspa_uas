@@ -108,20 +108,36 @@ const EMPTY_FILTERS: Filters = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  REQUEST_RECEIVED: "Menunggu Konfirmasi",
-  PAYMENT_PENDING: "Menunggu Pembayaran",
-  PAID: "Lunas",
-  SERVICE_COMPLETE: "Layanan Selesai",
+  PENDING: "Menunggu Konfirmasi",
+  CONFIRMED: "Dikonfirmasi",
+  RESCHEDULED: "Dijadwalkan Ulang",
+  COMPLETED: "Layanan Selesai",
   REJECTED: "Ditolak",
   CANCELLED: "Dibatalkan",
 };
 
+const PAYMENT_LABEL: Record<string, string> = {
+  PAID: "Sudah Dibayar",
+  UNPAID: "Belum Dibayar",
+};
+
+const STATUS_ORDER = ["PENDING", "CONFIRMED", "RESCHEDULED", "COMPLETED", "REJECTED", "CANCELLED"] as const;
+
+const STATUS_TONE: Record<string, "warning" | "info" | "success" | "danger"> = {
+  PENDING: "warning",
+  CONFIRMED: "info",
+  RESCHEDULED: "info",
+  COMPLETED: "success",
+  REJECTED: "danger",
+  CANCELLED: "danger",
+};
+
 const STATUS_OPTIONS = [
-  ["ALL", "Semua status"],
-  ["REQUEST_RECEIVED", "Menunggu Konfirmasi"],
-  ["PAYMENT_PENDING", "Menunggu Pembayaran"],
-  ["PAID", "Lunas"],
-  ["SERVICE_COMPLETE", "Layanan Selesai"],
+  ["ALL", "Semua status reservasi"],
+  ["PENDING", "Menunggu Konfirmasi"],
+  ["CONFIRMED", "Dikonfirmasi"],
+  ["RESCHEDULED", "Dijadwalkan Ulang"],
+  ["COMPLETED", "Layanan Selesai"],
   ["REJECTED", "Ditolak"],
   ["CANCELLED", "Dibatalkan"],
 ] as const;
@@ -225,15 +241,27 @@ export function ReportsPage() {
     setExporting(scope);
     try {
       if (isDemoMode()) {
-        const rows = data?.bookings ?? [];
-        const header = ["Kode", "Tanggal", "Tamu", "Layanan", "Total", "Dibayar", "Status"];
-        const body = rows.map((row) => [row.code, row.date, row.guestName, row.serviceName, row.totalAmount, row.paidAmount, row.status]);
+        const rows =
+          scope === "all"
+            ? (await apiFetch<ReportData>(`/api/admin/reports?${buildParams(filters, "all").toString()}`)).bookings
+            : (data?.bookings ?? []);
+        const header = ["Kode", "Tanggal", "Tamu", "Layanan", "Total", "Dibayar", "Status Reservasi", "Status Pembayaran"];
+        const body = rows.map((row) => [
+          row.code,
+          row.date,
+          row.guestName,
+          row.serviceName,
+          row.totalAmount,
+          row.paidAmount,
+          STATUS_LABEL[row.status] ?? row.status,
+          PAYMENT_LABEL[row.paymentStatus] ?? row.paymentStatus,
+        ]);
         const csv = [header, ...body].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.download = `laporan-demo-${today}.csv`;
+        anchor.download = `laporan-demo-${scope === "all" ? "semua-" : ""}${today}.csv`;
         anchor.click();
         URL.revokeObjectURL(url);
         toast.success("Laporan demo diunduh sebagai CSV.");
@@ -342,7 +370,7 @@ export function ReportsPage() {
               className="h-9 py-1 text-[12px]"
             >
               <option value="ALL">Semua pembayaran</option>
-              <option value="PAID">Lunas</option>
+              <option value="PAID">Sudah Dibayar</option>
               <option value="UNPAID">Belum Dibayar</option>
             </Select>
           </Field>
@@ -411,7 +439,7 @@ export function ReportsPage() {
             <StatCard
               label="Pembayaran diterima"
               value={rupiah(data.summary.receivedValue)}
-              hint={`${data.transactions.length} transaksi lunas tercatat`}
+              hint={`${data.transactions.length} transaksi Sudah Dibayar tercatat`}
               icon={CircleDollarSign}
               tone="success"
             />
@@ -424,29 +452,45 @@ export function ReportsPage() {
             <StatCard
               label="Belum dibayar"
               value={rupiah(data.summary.receivableValue)}
-              hint={`${data.summary.unpaidCount} reservasi aktif menunggu pembayaran`}
+              hint={`${data.summary.unpaidCount} reservasi aktif belum dibayar`}
               icon={Wallet}
               tone="warning"
             />
           </div>
 
-          <div className="rounded-md border border-line bg-surface p-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Status reservasi</p>
-              <p className="text-[10px] text-muted">Terpisah dari status pembayaran</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-md border border-line bg-surface p-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Status reservasi</p>
+                <p className="text-[10px] text-muted">Terpisah dari status pembayaran</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {STATUS_ORDER.map((status) => (
+                  <Badge key={status} tone={STATUS_TONE[status]}>
+                    {STATUS_LABEL[status]}: {data.byStatus[status] ?? 0}
+                  </Badge>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(data.byWorkflow).map(([status, count]) => (
-                <Badge key={status} tone={status === "REQUEST_RECEIVED" ? "warning" : status === "PAYMENT_PENDING" ? "info" : status === "PAID" || status === "SERVICE_COMPLETE" ? "success" : "danger"}>
-                  {STATUS_LABEL[status] ?? status}: {count}
+            <div className="rounded-md border border-line bg-surface p-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Status pembayaran</p>
+                <p className="text-[10px] text-muted">Berdasarkan reservasi pada hasil filter</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Badge tone="success">
+                  {PAYMENT_LABEL.PAID}: {data.bookings.filter((b) => b.paymentStatus === "PAID").length}
                 </Badge>
-              ))}
+                <Badge tone="warning">
+                  {PAYMENT_LABEL.UNPAID}: {data.bookings.filter((b) => b.paymentStatus === "UNPAID").length}
+                </Badge>
+              </div>
             </div>
           </div>
 
           <AdminCard
             title={`Detail reservasi (${data.bookings.length})`}
-            description="Data sesuai filter aktif. Kolom Status menampilkan status reservasi dan status pembayaran sekaligus."
+            description="Data sesuai filter aktif. Kolom status menampilkan status reservasi dan status pembayaran secara terpisah."
             bodyClassName="px-0 py-0 sm:px-0"
           >
             {data.bookings.length === 0 ? (
@@ -474,7 +518,7 @@ export function ReportsPage() {
                     <Th className="text-right">Jumlah dibayar</Th>
                     <Th>Metode pembayaran</Th>
                     <Th>Nama terapis</Th>
-                    <Th>Status</Th>
+                    <Th>Status Reservasi &amp; Pembayaran</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -503,9 +547,9 @@ export function ReportsPage() {
                       </Td>
                       <Td>
                         <div className="flex flex-col items-start gap-1">
-                          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Reservasi</span>
-                          <StatusBadge status={booking.status} paymentStatus={booking.paymentStatus} />
-                          <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Pembayaran</span>
+                          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                          <StatusBadge status={booking.status} />
+                          <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
                           <PaymentBadge status={booking.paymentStatus} />
                         </div>
                       </Td>
@@ -647,7 +691,7 @@ export function ReportsPage() {
 
             <AdminCard
               title={`Riwayat transaksi (${data.transactions.length})`}
-              description="Hanya pembayaran lunas yang tercatat pada filter ini"
+              description="Hanya pembayaran Sudah Dibayar yang tercatat pada filter ini"
               bodyClassName="px-0 py-0 sm:px-0"
             >
               {data.transactions.length === 0 ? (

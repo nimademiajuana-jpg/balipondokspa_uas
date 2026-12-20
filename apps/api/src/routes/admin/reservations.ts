@@ -531,7 +531,7 @@ adminReservationsRouter.post(
       throw new ApiError(409, "Reservasi sudah selesai/ditolak/dibatalkan.", "INVALID_STATUS");
     }
     if (reservation.paymentStatus === "PAID") {
-      throw new ApiError(409, "Reservasi yang sudah lunas tidak dapat ditolak.", "PAYMENT_RECORDED");
+      throw new ApiError(409, "Reservasi yang sudah dibayar tidak dapat ditolak.", "PAYMENT_RECORDED");
     }
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.reservation.update({
@@ -969,7 +969,7 @@ adminReservationsRouter.post(
     if (reservation.paymentStatus === "PAID") {
       throw new ApiError(
         409,
-        "Reservasi yang sudah lunas tidak dapat dibatalkan. Batalkan catatan pembayaran terlebih dahulu.",
+        "Reservasi yang sudah dibayar tidak dapat dibatalkan. Batalkan catatan pembayaran terlebih dahulu.",
         "PAYMENT_RECORDED",
       );
     }
@@ -1078,11 +1078,11 @@ adminReservationsRouter.post(
         "PAYMENT",
         "Pembayaran dicatat",
         `${result.guestName} · ${result.code} · ${data.method} Rp${data.amount.toLocaleString("id-ID")}.`,
-        `Pembayaran reservasi ${result.code} sebesar Rp${data.amount.toLocaleString("id-ID")} telah dicatat. Status: Lunas.`,
+        `Pembayaran reservasi ${result.code} sebesar Rp${data.amount.toLocaleString("id-ID")} telah dicatat. Status Pembayaran: Sudah Dibayar.`,
       );
       return result;
     });
-    res.json({ reservation: updated, message: "Pembayaran dicatat sebagai lunas." });
+    res.json({ reservation: updated, message: "Pembayaran dicatat sebagai Sudah Dibayar." });
   }),
 );
 

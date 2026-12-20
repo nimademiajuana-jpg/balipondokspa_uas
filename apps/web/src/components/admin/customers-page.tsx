@@ -417,8 +417,10 @@ export function CustomersPage() {
                                 </p>
                                 <p className="mt-0.5 font-mono text-[9px] text-muted">{reservation.code}</p>
                               </div>
-                              <div className="flex flex-wrap items-center gap-1">
-                                <StatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} />
+                              <div className="flex flex-col items-start gap-1">
+                                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                                <StatusBadge status={reservation.status} />
+                                <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
                                 <PaymentBadge status={reservation.paymentStatus} />
                               </div>
                             </div>
@@ -442,7 +444,7 @@ export function CustomersPage() {
                           </div>
                           <div className="text-right">
                             <p className="text-[10px] text-muted">{formatDateTimeID(payment.paidAt)} WITA</p>
-                            <p className="text-[9px] font-semibold text-success">Lunas</p>
+                            <p className="text-[9px] font-semibold text-success">Sudah Dibayar</p>
                           </div>
                         </li>
                       ))}

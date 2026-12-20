@@ -80,7 +80,7 @@ customerRouter.post(
     if (reservation.paymentStatus === "PAID") {
       throw new ApiError(
         409,
-        "Reservasi yang sudah lunas tidak dapat dibatalkan sendiri. Hubungi admin spa.",
+        "Reservasi yang sudah dibayar tidak dapat dibatalkan sendiri. Hubungi admin spa.",
         "PAYMENT_RECORDED",
       );
     }
@@ -98,7 +98,7 @@ customerRouter.post(
     }
 
     const settings = await getSettings();
-    let policyNote = "Kebijakan pembatalan belum ditetapkan (TBD).";
+    let policyNote = "Dibatalkan oleh pelanggan.";
     if (settings.cancellationCutoffHours != null) {
       const minutesUntil =
         reservation.date === today

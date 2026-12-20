@@ -710,7 +710,29 @@ export async function demoFetch<T>(path: string, options: RequestInit = {}): Pro
 
   if (pathname === "/api/admin/therapists" && method === "GET") {
     needAdmin();
-    return { therapists: db.therapists } as T;
+    const today = todayISOInZone();
+    const therapists = db.therapists.map((therapist) => ({
+      ...therapist,
+      assignments: db.reservations
+        .filter(
+          (row) =>
+            row.date === today &&
+            ["CONFIRMED", "RESCHEDULED"].includes(row.status) &&
+            row.therapists.some((t) => t.therapist.id === therapist.id),
+        )
+        .map((row) => ({
+          reservation: {
+            id: row.id,
+            code: row.code,
+            service: row.service,
+            startMinute: row.startMinute,
+            endMinute: row.endMinute,
+            status: row.status,
+            paymentStatus: row.paymentStatus,
+          },
+        })),
+    }));
+    return { therapists } as T;
   }
 
   if (pathname === "/api/admin/therapists" && method === "POST") {
@@ -951,7 +973,7 @@ function buildDashboard(db: DemoDb) {
     therapists: db.therapists.map((therapist) => {
       const assignments = todayRows
         .filter((row) => row.therapists.some((t) => t.therapist.id === therapist.id))
-        .map((row) => ({ id: row.id, code: row.code, guestName: row.guestName, startMinute: row.startMinute, endMinute: row.endMinute, service: { name: row.service.name } }));
+        .map((row) => ({ id: row.id, code: row.code, guestName: row.guestName, startMinute: row.startMinute, endMinute: row.endMinute, status: row.status, paymentStatus: row.paymentStatus, service: { name: row.service.name } }));
       return {
         id: therapist.id,
         name: therapist.name,
@@ -1006,6 +1028,14 @@ function buildReservationList(db: DemoDb, url: URL) {
   rows.sort((a, b) => `${b.date}T${String(b.startMinute).padStart(4, "0")}`.localeCompare(`${a.date}T${String(a.startMinute).padStart(4, "0")}`));
   const counts: Record<string, number> = {
     ALL: rows.length,
+    PENDING: rows.filter((row) => row.status === "PENDING").length,
+    CONFIRMED: rows.filter((row) => row.status === "CONFIRMED").length,
+    RESCHEDULED: rows.filter((row) => row.status === "RESCHEDULED").length,
+    COMPLETED: rows.filter((row) => row.status === "COMPLETED").length,
+    REJECTED: rows.filter((row) => row.status === "REJECTED").length,
+    CANCELLED: rows.filter((row) => row.status === "CANCELLED").length,
+  };
+  const workflowCounts: Record<string, number> = {
     REQUEST_RECEIVED: rows.filter((row) => row.status === "PENDING").length,
     PAYMENT_PENDING: rows.filter((row) => row.paymentStatus === "UNPAID" && ["CONFIRMED", "RESCHEDULED", "COMPLETED"].includes(row.status)).length,
     PAID: rows.filter((row) => row.paymentStatus === "PAID").length,
@@ -1020,7 +1050,7 @@ function buildReservationList(db: DemoDb, url: URL) {
     reservations: rows.slice(start, start + perPage),
     pagination: { page, perPage, total, pages },
     counts,
-    workflowCounts: counts,
+    workflowCounts,
   };
 }
 
@@ -1033,7 +1063,7 @@ function buildTherapistBoard(db: DemoDb, date: string) {
     timeOff: (therapist.timeOffs ?? []).find((slot) => slot.date === date) ?? null,
     assignments: rows
       .filter((row) => row.therapists.some((t) => t.therapist.id === therapist.id))
-      .map((row) => ({ id: row.id, code: row.code, guestName: row.guestName, startMinute: row.startMinute, endMinute: row.endMinute, status: row.status, service: { name: row.service.name } })),
+      .map((row) => ({ id: row.id, code: row.code, guestName: row.guestName, startMinute: row.startMinute, endMinute: row.endMinute, status: row.status, paymentStatus: row.paymentStatus, service: { name: row.service.name } })),
   }));
 }
 
@@ -1146,15 +1176,28 @@ function buildReport(db: DemoDb, url: URL) {
   const to = url.searchParams.get("to");
   const paymentStatus = url.searchParams.get("paymentStatus") ?? "ALL";
   const status = url.searchParams.get("status") ?? "ALL";
-  let rangeFrom = from ?? date ?? (month ? `${month}-01` : today.slice(0, 7) + "-01");
-  let rangeTo = to ?? date ?? (month ? addDaysISO(`${month}-01`, 31).slice(0, 8) + "01" : today);
+  const monthLastDay = (value: string) => {
+    const [y, m] = value.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return `${value}-${String(last).padStart(2, "0")}`;
+  };
+  let rangeFrom = from ?? date ?? (month ? `${month}-01` : `${today.slice(0, 7)}-01`);
+  let rangeTo = to ?? date ?? (month ? monthLastDay(month) : today);
   if (scope === "all") {
     rangeFrom = "2000-01-01";
     rangeTo = "2100-12-31";
   }
   let rows = db.reservations.map((row) => enrichReservation(db, row)).filter((row) => row.date >= rangeFrom && row.date <= rangeTo);
   if (paymentStatus !== "ALL") rows = rows.filter((row) => row.paymentStatus === paymentStatus);
-  if (status !== "ALL") rows = rows.filter((row) => (status === "SERVICE_COMPLETE" ? row.status === "COMPLETED" : row.status === status));
+  if (status !== "ALL") {
+    const mappedStatus =
+      status === "SERVICE_COMPLETE" ? "COMPLETED"
+      : status === "REQUEST_RECEIVED" ? "PENDING"
+      : status;
+    if (mappedStatus === "PAYMENT_PENDING") rows = rows.filter((row) => ["CONFIRMED", "RESCHEDULED"].includes(row.status) && row.paymentStatus === "UNPAID");
+    else if (mappedStatus === "PAID" && !["PENDING", "CONFIRMED", "RESCHEDULED", "COMPLETED", "REJECTED", "CANCELLED"].includes(status)) rows = rows.filter((row) => row.paymentStatus === "PAID");
+    else rows = rows.filter((row) => row.status === mappedStatus);
+  }
   const active = rows.filter((row) => !["REJECTED", "CANCELLED"].includes(row.status));
   const paid = rows.filter((row) => row.paymentStatus === "PAID");
   const byStatus: Record<string, number> = {};
@@ -1211,8 +1254,8 @@ function buildReport(db: DemoDb, url: URL) {
       receivedValue: paid.reduce((sum, row) => sum + (row.payment?.amount ?? 0), 0),
       receivableValue: active.filter((row) => row.paymentStatus === "UNPAID").reduce((sum, row) => sum + row.totalAmount, 0),
       unpaidCount: active.filter((row) => row.paymentStatus === "UNPAID").length,
-      totalBilled: active.reduce((sum, row) => sum + row.totalAmount, 0),
-      totalGuests: active.reduce((sum, row) => sum + row.guests, 0),
+      totalBilled: rows.reduce((sum, row) => sum + row.totalAmount, 0),
+      totalGuests: rows.reduce((sum, row) => sum + row.guests, 0),
     },
     byStatus,
     byWorkflow,

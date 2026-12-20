@@ -48,8 +48,11 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} Bali Pondok Spa Ubud. {t("Sistem reservasi internal.")}</p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+            <p>© {new Date().getFullYear()} Bali Pondok Spa Ubud. {t("Sistem reservasi internal.")}</p>
+            <p className="sm:border-l sm:border-line sm:pl-3">{t("Dikembangkan oleh Tim ScaleUp")}</p>
+          </div>
           <p>{t("Pembayaran dilakukan di lokasi · Perubahan atau pembatalan melalui admin")}</p>
         </div>
       </div>

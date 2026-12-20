@@ -11,11 +11,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
-import { Badge, StatusBadge } from "@/components/ui/status-badge";
+import { Badge, PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { AdminCard, TableShell, Td, Th } from "@/components/admin/ui";
 import { ReservationDetailModal } from "@/components/admin/reservation-detail";
 import { apiFetch, errorMessage } from "@/lib/api-client";
-import { workflowStatus } from "@/lib/status";
 import type { Reservation } from "@/lib/types";
 import { formatDateID, minutesToHHMM, relativeDate, rupiah, todayISO } from "@/lib/utils";
 
@@ -94,15 +93,6 @@ function timeRange(startMinute: number, endMinute: number) {
   return `${minutesToHHMM(startMinute)}–${minutesToHHMM(endMinute)} WITA`;
 }
 
-const STATUS_ID: Record<string, string> = {
-  REQUEST_RECEIVED: "Menunggu Konfirmasi",
-  PAYMENT_PENDING: "Menunggu Pembayaran",
-  PAID: "Lunas",
-  SERVICE_COMPLETE: "Layanan Selesai",
-  REJECTED: "Ditolak",
-  CANCELLED: "Dibatalkan",
-};
-
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -165,7 +155,7 @@ export function DashboardPage() {
               href={`/admin/kalender?date=${today}`}
               label="Reservasi hari ini"
               value={data.counts.today}
-              hint={`${data.counts.requestReceived} menunggu konfirmasi · ${data.counts.paymentPending} menunggu pembayaran`}
+              hint={`${data.counts.requestReceived} menunggu konfirmasi · ${data.counts.paymentPending} belum dibayar`}
               tone="brand"
             />
             <SummaryTile
@@ -177,7 +167,7 @@ export function DashboardPage() {
             />
             <SummaryTile
               href="/admin/pembayaran"
-              label="Belum lunas"
+              label="Belum dibayar"
               value={data.actionRequired.paymentPendingTotal}
               hint={`${rupiah(data.actionRequired.paymentPendingValue)} pembayaran dari reservasi terkonfirmasi.`}
               tone="info"
@@ -253,7 +243,7 @@ export function DashboardPage() {
 
               <AdminCard
                 title={`Pembayaran perlu diperiksa (${data.actionRequired.paymentPendingTotal})`}
-                description={`Total ${rupiah(data.actionRequired.paymentPendingValue)} belum tercatat lunas.`}
+                description={`Total ${rupiah(data.actionRequired.paymentPendingValue)} yang belum dibayar.`}
                 action={
                   <Link href="/admin/pembayaran" className="text-[12px] font-semibold text-brand hover:underline">
                     Buka pembayaran
@@ -264,7 +254,7 @@ export function DashboardPage() {
                 {pendingPayments.length === 0 ? (
                   <div className="px-4 py-6 sm:px-5">
                     <p className="rounded-md border border-success/25 bg-success-soft/60 px-3 py-2.5 text-[12px] text-success">
-                      Semua pembayaran sudah lunas.
+                      Semua pembayaran sudah dibayar.
                     </p>
                   </div>
                 ) : (
@@ -322,7 +312,7 @@ export function DashboardPage() {
                       <Th>Pelanggan</Th>
                       <Th>Layanan</Th>
                       <Th>Terapis &amp; tempat perawatan</Th>
-                      <Th>Status</Th>
+                      <Th>Status Reservasi &amp; Pembayaran</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -357,11 +347,15 @@ export function DashboardPage() {
                                 ? reservation.therapists.map((item) => item.therapist.name).join(", ")
                                 : "Belum ada terapis"}
                             </p>
-                            <p className="text-[11px] text-muted">{reservation.bed?.name ?? "Tempat perawatan belum ditetapkan"}</p>
+                            <p className="text-[11px] text-muted">{reservation.bed?.name ?? "Tempat perawatan belum diatur"}</p>
                           </Td>
                           <Td>
-                            <StatusBadge status={reservation.status} paymentStatus={reservation.paymentStatus} />
-                            <p className="mt-1 text-[10px] text-muted">{STATUS_ID[workflowStatus(reservation).key]}</p>
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">Status Reservasi</span>
+                              <StatusBadge status={reservation.status} />
+                              <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</span>
+                              <PaymentBadge status={reservation.paymentStatus} />
+                            </div>
                           </Td>
                         </tr>
                       );

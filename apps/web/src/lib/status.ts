@@ -43,9 +43,50 @@ export const WORKFLOW_STEPS = [
   { key: "SERVICE_COMPLETE", label: "Layanan Selesai" },
 ] as const;
 
+// Status reservasi murni (proses reservasi), terpisah dari status pembayaran.
+export const RESERVATION_STATUS: Record<
+  string,
+  { label: string; tone: Tone; description: string }
+> = {
+  PENDING: {
+    label: "Menunggu Konfirmasi",
+    tone: "warning",
+    description: "Permintaan diterima dan menunggu konfirmasi admin.",
+  },
+  CONFIRMED: {
+    label: "Dikonfirmasi",
+    tone: "info",
+    description: "Reservasi sudah dikonfirmasi admin.",
+  },
+  RESCHEDULED: {
+    label: "Dijadwalkan Ulang",
+    tone: "info",
+    description: "Jadwal reservasi sudah diubah.",
+  },
+  COMPLETED: {
+    label: "Layanan Selesai",
+    tone: "success",
+    description: "Layanan sudah selesai.",
+  },
+  REJECTED: {
+    label: "Ditolak",
+    tone: "danger",
+    description: "Permintaan reservasi ditolak admin.",
+  },
+  CANCELLED: {
+    label: "Dibatalkan",
+    tone: "danger",
+    description: "Reservasi dibatalkan.",
+  },
+};
+
+export function reservationStatus(status: string): { label: string; tone: Tone; description: string } {
+  return RESERVATION_STATUS[status] ?? { label: status, tone: "neutral", description: "" };
+}
+
 export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
   UNPAID: { label: "Belum Dibayar", tone: "warning" },
-  PAID: { label: "Lunas", tone: "success" },
+  PAID: { label: "Sudah Dibayar", tone: "success" },
 };
 
 export const PAYMENT_METHOD: Record<string, string> = {

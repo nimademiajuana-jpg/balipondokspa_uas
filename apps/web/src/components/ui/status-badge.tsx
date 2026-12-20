@@ -1,7 +1,7 @@
 import * as React from "react";
-import { AlertCircle, Ban, CalendarClock, CheckCircle2, Clock, CreditCard, XCircle } from "lucide-react";
+import { AlertCircle, Ban, CalendarClock, CheckCircle2, Clock, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PAYMENT_STATUS, statusToneClass, workflowStatus } from "@/lib/status";
+import { PAYMENT_STATUS, reservationStatus, statusToneClass } from "@/lib/status";
 import { t } from "@/lib/i18n";
 
 export function Badge({
@@ -26,28 +26,30 @@ export function Badge({
   );
 }
 
-function StatusIcon({ status, paymentStatus }: { status: string; paymentStatus?: string }) {
+function StatusIcon({ status }: { status: string }) {
   if (status === "COMPLETED") return <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />;
   if (status === "REJECTED") return <XCircle className="h-3.5 w-3.5" aria-hidden />;
   if (status === "CANCELLED") return <Ban className="h-3.5 w-3.5" aria-hidden />;
   if (status === "PENDING") return <AlertCircle className="h-3.5 w-3.5" aria-hidden />;
-  if (paymentStatus === "UNPAID") return <CreditCard className="h-3.5 w-3.5" aria-hidden />;
-  return <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />;
+  if (status === "RESCHEDULED") return <CalendarClock className="h-3.5 w-3.5" aria-hidden />;
+  if (status === "CONFIRMED") return <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />;
+  return <Clock className="h-3.5 w-3.5" aria-hidden />;
 }
 
+// Status reservasi saja — tidak pernah menampilkan status pembayaran.
+// Gunakan PaymentBadge untuk status pembayaran.
 export function StatusBadge({
   status,
-  paymentStatus,
   className,
 }: {
   status: string;
   paymentStatus?: string;
   className?: string;
 }) {
-  const meta = workflowStatus({ status, paymentStatus });
+  const meta = reservationStatus(status);
   return (
     <Badge tone={meta.tone} className={className}>
-      <StatusIcon status={status} paymentStatus={paymentStatus} />
+      <StatusIcon status={status} />
       {t(meta.label)}
     </Badge>
   );
@@ -73,14 +75,15 @@ export function BookingStatusBadge({
   return <StatusBadge status={status} paymentStatus={paymentStatus} />;
 }
 
-export function CustomerStatusBadge({ status, className }: { status: string; className?: string }) {
-  const confirmed = ["CONFIRMED", "RESCHEDULED", "COMPLETED"].includes(status);
-  return (
-    <Badge tone={confirmed ? "success" : "warning"} className={className}>
-      {confirmed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <Clock className="h-3.5 w-3.5" aria-hidden />}
-      {confirmed ? t("Terkonfirmasi") : t("Menunggu Konfirmasi")}
-    </Badge>
-  );
+export function CustomerStatusBadge({
+  status,
+  className,
+}: {
+  status: string;
+  paymentStatus?: string;
+  className?: string;
+}) {
+  return <StatusBadge status={status} className={className} />;
 }
 
 export function RescheduleBadge() {

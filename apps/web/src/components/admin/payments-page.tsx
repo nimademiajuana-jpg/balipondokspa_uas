@@ -59,12 +59,12 @@ export function PaymentsPage() {
       <PageHeader
         eyebrow="Keuangan operasional"
         title="Status Pembayaran"
-        description="Pembayaran dilakukan di lokasi. Pilih status Lunas setelah pembayaran dicatat, atau Belum Dibayar bila belum dibayar."
+        description="Pembayaran dilakukan di lokasi. Pilih status Sudah Dibayar setelah pembayaran dicatat, atau Belum Dibayar bila belum dibayar."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Belum Dibayar" value={unpaid.length} hint={rupiah(totals.unpaid)} icon={ReceiptText} tone="warning" />
-        <StatCard label="Lunas" value={paid.length} hint={rupiah(totals.paid)} icon={CircleDollarSign} tone="success" />
+        <StatCard label="Sudah Dibayar" value={paid.length} hint={rupiah(totals.paid)} icon={CircleDollarSign} tone="success" />
         <StatCard label="Tunai" value={rupiah(totals.cash)} hint="Pembayaran tunai tercatat" icon={Wallet} />
         <StatCard label="Kartu debit / kartu kredit" value={rupiah(totals.nonCash)} hint="Pembayaran non-tunai tercatat" icon={CreditCard} />
       </div>
@@ -79,7 +79,7 @@ export function PaymentsPage() {
         {loading ? (
           <div className="space-y-2 p-4">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-12 rounded" />)}</div>
         ) : unpaid.length === 0 ? (
-          <EmptyState icon={CircleDollarSign} title="Tidak ada tagihan terbuka" description="Semua reservasi aktif sudah lunas." />
+          <EmptyState icon={CircleDollarSign} title="Tidak ada tagihan terbuka" description="Semua reservasi aktif sudah dibayar." />
         ) : (
           <TableShell>
             <thead>
@@ -114,7 +114,7 @@ export function PaymentsPage() {
       </AdminCard>
 
       <AdminCard
-        title={`Lunas (${paid.length})`}
+        title={`Sudah Dibayar (${paid.length})`}
         description="Riwayat pembayaran yang sudah diterima"
         bodyClassName="px-0 py-0 sm:px-0"
         action={<Link href="/admin/laporan" className="text-[11px] font-semibold text-brand hover:underline">Lihat laporan</Link>}

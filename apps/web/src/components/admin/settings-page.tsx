@@ -140,7 +140,7 @@ export function SettingsPage() {
             <AdminCard title="Kebijakan pembatalan" description="Batas waktu pembatalan otomatis. Jika belum diatur, tidak ada batas otomatis.">
               <Checkbox
                 label="Belum diatur — tanpa batas otomatis"
-                description="Bila aktif, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai selama belum lunas."
+                description="Bila aktif, pelanggan dapat membatalkan sendiri sebelum jadwal dimulai selama belum dibayar."
                 checked={cutoffTbd}
                 onChange={(e) => setCutoffTbd(e.target.checked)}
               />

@@ -43,6 +43,7 @@ export type Therapist = {
       startMinute: number;
       endMinute: number;
       status: string;
+      paymentStatus: string;
       service: { name: string };
     };
   }[];
