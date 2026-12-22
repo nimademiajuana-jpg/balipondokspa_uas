@@ -16,6 +16,7 @@
     "db:push": "npm --workspace apps/api run db:push",
     "db:seed": "npm --workspace apps/api run db:seed",
     "db:seed:production": "npm --workspace apps/api run db:seed:production",
+    "db:create-admin": "npm --workspace apps/api run db:create-admin",
     "db:studio": "npm --workspace apps/api run db:studio",
     "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db-start.ps1",
     "db:stop": "powershell -ExecutionPolicy Bypass -File scripts/db-stop.ps1",
