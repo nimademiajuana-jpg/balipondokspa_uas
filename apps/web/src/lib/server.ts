@@ -15,6 +15,38 @@ const API_URL = getApiBaseUrl();
 
 const FALLBACK_SETTINGS: Settings = DEMO_SETTINGS;
 
+/**
+ * Data kontak pada database bisa kosong (mis. baris settings lama). Agar
+ * footer, header, dan bagian Lokasi & Kontak tetap memakai sumber yang sama
+ * dan tidak pernah menampilkan nilai kosong/"—", field yang kosong diisi dari
+ * data kontak resmi yang sudah ada di DEMO_SETTINGS.
+ */
+function normalizePublicSettings(input: Partial<Settings> | null | undefined): Settings {
+  const source = input ?? {};
+  const text = (value: unknown, fallback: string) => {
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    return trimmed || fallback;
+  };
+  const minute = (value: unknown, fallback: number) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
+  return {
+    ...DEMO_SETTINGS,
+    ...source,
+    spaName: text(source.spaName, DEMO_SETTINGS.spaName),
+    address: text(source.address, DEMO_SETTINGS.address),
+    phone: text(source.phone, DEMO_SETTINGS.phone),
+    email: text(source.email, DEMO_SETTINGS.email),
+    mapsUrl: text(source.mapsUrl, DEMO_SETTINGS.mapsUrl),
+    openMinute: minute(source.openMinute, DEMO_SETTINGS.openMinute),
+    closeMinute: minute(source.closeMinute, DEMO_SETTINGS.closeMinute),
+    bufferMinutes: minute(source.bufferMinutes, DEMO_SETTINGS.bufferMinutes),
+    cancellationCutoffHours:
+      typeof source.cancellationCutoffHours === "number" && Number.isFinite(source.cancellationCutoffHours)
+        ? source.cancellationCutoffHours
+        : null,
+  };
+}
+
 class ApiUnavailableError extends Error {
   constructor(message: string, cause?: unknown) {
     super(message, { cause });
@@ -140,13 +172,13 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function getPublicSettings(): Promise<Settings> {
-  if (isDemoMode()) return { ...DEMO_SETTINGS };
+  if (isDemoMode()) return normalizePublicSettings(DEMO_SETTINGS);
 
   try {
-    const data = await serverFetch<{ settings: Settings }>("/api/settings");
-    return data.settings;
+    const data = await serverFetch<{ settings: Partial<Settings> }>("/api/settings");
+    return normalizePublicSettings(data.settings);
   } catch {
-    return FALLBACK_SETTINGS;
+    return normalizePublicSettings(FALLBACK_SETTINGS);
   }
 }
 

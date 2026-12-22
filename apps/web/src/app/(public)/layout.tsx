@@ -17,7 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
     <div className="flex min-h-screen flex-col">
       {demo ? (
         <div role="status" className="border-b border-accent/40 bg-accent-soft px-4 py-2 text-center text-[12px] leading-relaxed text-brand">
-          {t("Mode demo: data disimpan di browser ini dan tidak terhubung ke server. Login demo: admin@balipondokspa.demo / Admin123!")}
+          {t("Mode demo: data disimpan di browser ini dan tidak terhubung ke server.")}
         </div>
       ) : null}
       {!apiOnline ? (

@@ -33,12 +33,6 @@ export default async function LoginPage({
           <p className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{t("Tidak ada akun terapis; terapis adalah data operasional.")}</p>
         </div>
 
-        <div className="mt-6 rounded-md border border-line bg-surface px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t("Akun demo")}</p>
-          <p className="mt-1 font-mono text-[11px] text-fg">admin@balipondokspa.demo / Admin123!</p>
-          <p className="font-mono text-[11px] text-fg">sarah@demo.id / Customer123!</p>
-          <p className="mt-1 text-[10px] text-muted">{t("Data demo lokal, bukan kredensial produksi.")}</p>
-        </div>
       </div>
 
       <div className="rounded-lg border border-line bg-surface p-6 sm:p-8">

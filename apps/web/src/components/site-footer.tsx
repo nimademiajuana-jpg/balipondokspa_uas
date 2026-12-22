@@ -2,9 +2,30 @@ import Link from "next/link";
 import Image from "next/image";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { DEMO_SETTINGS } from "@/lib/demo-data";
 
-export function SiteFooter({ settings }: { settings: { spaName: string; address: string; phone: string; email: string; mapsUrl: string; openMinute: number; closeMinute: number } }) {
+type FooterSettings = {
+  spaName: string;
+  address: string;
+  phone: string;
+  email: string;
+  mapsUrl: string;
+  openMinute: number;
+  closeMinute: number;
+};
+
+export function SiteFooter({ settings }: { settings: FooterSettings }) {
   const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}.${String(min % 60).padStart(2, "0")}`;
+  // Sumber data sama dengan bagian Lokasi & Kontak di beranda. Nilai kosong
+  // dari API/DB jatuh ke data kontak resmi yang sudah tersedia.
+  const address = settings.address?.trim() || DEMO_SETTINGS.address;
+  const phone = settings.phone?.trim() || DEMO_SETTINGS.phone;
+  const email = settings.email?.trim() || DEMO_SETTINGS.email;
+  const mapsUrl = settings.mapsUrl?.trim() || DEMO_SETTINGS.mapsUrl;
+  const openMinute = Number.isFinite(settings.openMinute) ? settings.openMinute : DEMO_SETTINGS.openMinute;
+  const closeMinute = Number.isFinite(settings.closeMinute) ? settings.closeMinute : DEMO_SETTINGS.closeMinute;
+  const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
+
   return (
     <footer className="mt-auto border-t border-line bg-surface">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -21,9 +42,6 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
             {t("Sistem reservasi online dan manajemen operasional Bali Pondok Spa Ubud. Reservasi dikonfirmasi langsung oleh admin, dengan penentuan terapis dan tempat perawatan sesuai ketersediaan.")}
           </p>
-          <p className="mt-4 inline-flex rounded border border-line bg-bg px-2.5 py-1 text-[11px] font-medium text-muted">
-            {t("Data demo — bukan data operasional produksi")}
-          </p>
         </div>
 
         <div>
@@ -38,12 +56,34 @@ export function SiteFooter({ settings }: { settings: { spaName: string; address:
         </div>
 
         <div>
-          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted">Kunjungan</h2>
+          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Kunjungan")}</h2>
           <ul className="mt-3 space-y-2.5 text-sm text-muted">
-            <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span>{settings.address}{settings.mapsUrl ? <><br /><a href={settings.mapsUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">{t("Lihat peta")}</a></> : null}</span></li>
-            <li className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{t("Setiap hari {open}–{close} WITA", { open: hhmm(settings.openMinute), close: hhmm(settings.closeMinute) })}</li>
-            <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="hover:text-brand">{settings.phone || "—"}</a></li>
-            <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{settings.email || "—"}</li>
+            <li className="flex gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+              <span className="min-w-0">
+                {address}
+                {mapsUrl ? (
+                  <>
+                    <br />
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
+                      {t("Lihat peta")}
+                    </a>
+                  </>
+                ) : null}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+              <span>{t("Setiap hari {open}–{close} WITA", { open: hhmm(openMinute), close: hhmm(closeMinute) })}</span>
+            </li>
+            <li className="flex gap-2">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+              <a href={phoneHref} className="min-w-0 break-words hover:text-brand">{phone}</a>
+            </li>
+            <li className="flex gap-2">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+              <a href={`mailto:${email}`} className="min-w-0 break-all hover:text-brand">{email}</a>
+            </li>
           </ul>
         </div>
       </div>
