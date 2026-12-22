@@ -30,13 +30,23 @@ Sistem reservasi dan manajemen operasional untuk **Bali Pondok Spa Ubud**. Diban
 - **Laporan booking bulanan**: pilih bulan & tahun → seluruh record reservasi periode tersebut (nama tamu, nationality, layanan, tanggal, jam, bed, status, pembayaran) beserta ringkasan Total booking / Paid / Unpaid, dihitung langsung dari database dan disegarkan otomatis.
 - Pengaturan jam operasional, jeda perawatan, identitas spa, dan kebijakan pembatalan (TBD).
 
+## Status deployment (produksi)
+
+- **Live:** https://balipondokspaubud.vercel.app
+- **Hosting:** Vercel (Root Directory `apps/web`) + PostgreSQL terkelola **Neon**.
+- **API:** route handler same-origin `apps/web/src/app/api/[...path]/route.ts` menjalankan Express API tanpa service terpisah (`API_URL` tidak diatur di Vercel).
+- **Mode data:** database asli; mode demo nonaktif di build produksi.
+- **Health check:** https://balipondokspaubud.vercel.app/api/health → `{"ok":true,"service":"bali-pondok-spa-api","database":"up"}`.
+- **Bootstrap data:** admin produksi, 13 layanan/paket, 3 terapis + jadwal, dan 3 bed dibuat lewat `npm run db:seed:production` (tanpa data demo).
+- **Secret dan kredensial tidak disimpan di repo.**
+
 ## Teknologi
 
 | Lapisan | Teknologi |
 |---|---|
 | Frontend | Next.js 15.5 (App Router), React 19, Tailwind CSS v4, komponen bergaya shadcn/ui |
 | Backend | Node.js + Express 5 (REST API), Zod |
-| Database | PostgreSQL 17 (kompatibel PostgreSQL 16+), Prisma 6.19 |
+| Database | PostgreSQL (Neon terkelola di produksi; PostgreSQL 17 portable untuk lokal), Prisma 6.19 |
 | Auth | Sesi lokal: bcrypt + JWT HttpOnly cookie (**fallback Clerk**, lihat bagian batasan) |
 | Bahasa/UI | TypeScript, Playfair Display + Plus Jakarta Sans |
 
@@ -97,30 +107,68 @@ Hentikan database: `npm run db:stop`. Cek status: `npm run db:status`.
 
 ## Deploy
 
-Panduan gratis tanpa kartu (satu project, tanpa Railway/Render):
-**[`docs/DEPLOY-VERCEL-NEON.md`](docs/DEPLOY-VERCEL-NEON.md)** — Vercel +
-PostgreSQL Neon/Supabase. Isi `DATABASE_URL`, `SESSION_SECRET`, `WEB_ORIGIN`,
-`APP_URL` di Vercel; token `/api/*` dilayani route handler
-`apps/web/src/app/api/[...path]/route.ts`.
+### Produksi saat ini: Vercel + Neon (gratis tanpa kartu)
 
-Panduan lama (service API terpisah di Railway/Render):
-**[`docs/DEPLOY-VERCEL-RAILWAY.md`](docs/DEPLOY-VERCEL-RAILWAY.md)** dan
+Panduan lengkap: **[`docs/DEPLOY-VERCEL-NEON.md`](docs/DEPLOY-VERCEL-NEON.md)**.
+
+Ringkasan langkah:
+
+1. Buat database PostgreSQL di Neon/Supabase, ambil **direct connection string**
+   (host tanpa `-pooler`, tambahkan `?sslmode=require`), lalu sinkronkan skema:
+   ```powershell
+   $env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+   npm.cmd --prefix apps\api run db:push
+   ```
+2. Di Vercel, set **Root Directory** ke `apps/web` dan isi Environment Variables
+   untuk **Production**:
+   ```text
+   DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+   SESSION_SECRET="string-acak-minimal-32-karakter"
+   WEB_ORIGIN="https://balipondokspaubud.vercel.app"
+   APP_URL="https://balipondokspaubud.vercel.app"
+   ```
+   Jangan set `API_URL` bila memakai API bawaan same-origin; jangan gunakan
+   host `-pooler` atau parameter `channel_binding` untuk `db:push`/Vercel.
+3. Bootstrap produksi **tanpa data demo** (jalankan sekali dari komputer lokal):
+   ```powershell
+   $env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+   $env:ADMIN_EMAIL="email-admin-anda"
+   $env:ADMIN_PASSWORD="password-kuat-minimal-10-karakter"
+   npm run db:seed:production
+   ```
+   Perintah ini membuat admin, 13 layanan/paket, 3 terapis + jadwal, 3 bed, dan
+   menonaktifkan mode demo. Aman dijalankan berulang; password admin hanya
+   di-reset bila `RESET_ADMIN_PASSWORD=true`.
+4. **Redeploy** dari dashboard Vercel setelah membuat/mengubah Environment
+   Variables. `NEXT_PUBLIC_DEMO_MODE` ditentukan saat build: aktif hanya jika
+   tidak ada `API_URL` dan `DATABASE_URL`.
+5. Verifikasi:
+   ```powershell
+   .\scripts\check-deploy.ps1 -WebUrl "https://balipondokspaubud.vercel.app"
+   # atau buka /api/health -> {"ok":true,"service":"bali-pondok-spa-api","database":"up"}
+   ```
+
+Troubleshooting singkat:
+
+- `/api/health` 503 `{"ok":false,"database":"down"}` → cek nilai `DATABASE_URL`
+  (password asli, bukan placeholder), pastikan tersimpan di Production, lalu
+  **Redeploy**.
+- Halaman masih menampilkan “Mode demo” → `DATABASE_URL` tidak ada saat build;
+  simpan di Production lalu **Redeploy**.
+- Token `/api/*` dilayani route handler `apps/web/src/app/api/[...path]/route.ts`
+  (same-origin), sehingga cookie sesi tetap aman.
+
+### Alternatif lama: API terpisah di Railway/Render
+
+Panduan: **[`docs/DEPLOY-VERCEL-RAILWAY.md`](docs/DEPLOY-VERCEL-RAILWAY.md)** dan
 **[`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md)**.
 
-Ringkasan:
 - `Dockerfile.api` (Express, privat) dan `Dockerfile.web` (Next.js, publik).
-- Database PostgreSQL terkelola; API diakses web lewat jaringan privat Railway.
-- Bootstrap produksi **tanpa data demo**:
-  ```powershell
-  # set ADMIN_EMAIL, ADMIN_PASSWORD (min. 10 karakter), lalu:
-  npm run db:seed:production
-  ```
-  Perintah ini membuat admin, 13 layanan/paket, terapis + jadwal, bed, dan
-  menonaktifkan mode demo. Aman dijalankan berulang.
+- Database PostgreSQL terkelola; web memanggil API lewat `API_URL`.
 
-Checklist keamanan minimum sebelum link dibagikan: ganti akun demo, isi
-`SESSION_SECRET` acak, jangan beri domain publik ke service API, dan gunakan
-`DATABASE_URL` dari database terkelola.
+Checklist keamanan minimum: gunakan `SESSION_SECRET` acak, jangan commit
+kredensial/secret, ganti akun demo, batasi akses ke dashboard admin, dan
+gunakan `DATABASE_URL` dari database terkelola.
 
 ## Akun demo
 
@@ -129,8 +177,9 @@ Checklist keamanan minimum sebelum link dibagikan: ganti akun demo, isi
 | Admin / Pemilik | `admin@balipondokspa.demo` | `Admin123!` |
 | Pelanggan | `sarah@demo.id` | `Customer123!` |
 
-Data demo ditandai pada antarmuka. Jangan gunakan kredensial ini di produksi.
-Untuk deployment, gunakan `npm run db:seed:production` (lihat panduan deploy).
+Data demo hanya dibuat oleh `npm run db:seed` untuk lingkungan lokal. Jangan
+gunakan kredensial ini di produksi; deployment memakai admin dan data master
+dari `npm run db:seed:production` (tanpa data demo, lihat panduan deploy).
 
 ## Aturan bisnis yang diterapkan
 
@@ -215,16 +264,17 @@ Jika SMTP belum diisi atau pengiriman gagal, konfirmasi **tidak** diterapkan: st
 
 ## Batasan lingkungan saat ini (penting)
 
-1. **Clerk v6 belum aktif.** Tidak ada `CLERK_SECRET_KEY`/`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` pada lingkungan ini. PRD sendiri menyebut fallback auth lokal untuk pengembangan. Implementasi memakai auth lokal yang aman dan terpisah di `apps/api/src/lib/auth.ts`, sehingga migrasi ke Clerk dapat dilakukan tanpa mengubah aturan bisnis. **Jangan mengklaim autentikasi produksi sudah aktif.**
-2. **PostgreSQL berjalan portable** pada `127.0.0.1:55432`, bukan service sistem. Untuk produksi gunakan PostgreSQL 16+ terkelola dan ganti `DATABASE_URL`.
-3. **Belum dideploy.** Semua pengujian dilakukan di localhost.
-4. **Tidak ada payment gateway** sesuai PRD; pembayaran hanya dicatat.
-5. **Notifikasi eksternal belum ada.** Notifikasi berjalan di dalam sistem (bell admin/member). WhatsApp, SMS, dan email tidak diintegrasikan karena tidak ada kredensial/penyedia yang dikonfigurasi.
-6. **Backup**: `pg_dump` tersedia di `.runtime/pgsql/bin`. Contoh:
+1. **Clerk v6 belum aktif.** Produksi saat ini memakai auth lokal di `apps/api/src/lib/auth.ts` (bcrypt + JWT HS256 di cookie `HttpOnly`), bukan Clerk. Migrasi ke Clerk dapat dilakukan tanpa mengubah aturan bisnis.
+2. **PostgreSQL lokal berjalan portable** pada `127.0.0.1:55432` untuk pengembangan. Produksi memakai PostgreSQL terkelola **Neon** melalui `DATABASE_URL` di Vercel.
+3. **Produksi sudah dideploy** di Vercel + Neon: https://balipondokspaubud.vercel.app. Pengujian lokal tetap dapat memakai PostgreSQL portable.
+4. **Tidak ada payment gateway** sesuai PRD; pembayaran hanya dicatat admin.
+5. **Notifikasi eksternal:** notifikasi in-app berjalan di dalam sistem (bell admin/member); email konfirmasi reservasi memakai SMTP bila dikonfigurasi. WhatsApp dan SMS belum diintegrasikan.
+6. **Backup:** untuk lokal, `pg_dump` tersedia di `.runtime/pgsql/bin`. Contoh:
    ```powershell
    .\.runtime\pgsql\bin\pg_dump.exe -h 127.0.0.1 -p 55432 -U postgres -Fc bali_pondok_spa > backup.dump
    ```
    Restore: `pg_restore -h 127.0.0.1 -p 55432 -U postgres -d bali_pondok_spa backup.dump`.
+   Untuk Neon, gunakan fitur backup/branch Neon atau `pg_dump` dengan `DATABASE_URL` produksi.
 
 ## Kontak operasional
 
@@ -273,8 +323,27 @@ NODE_ENV=development
 
 ```
 API_URL="http://127.0.0.1:4000"
-NEXT_PUBLIC_DEMO_MODE="true"
 ```
+
+`NEXT_PUBLIC_DEMO_MODE` dihitung otomatis saat build: aktif hanya jika tidak ada
+`API_URL` dan tidak ada `DATABASE_URL`.
+
+Produksi (Vercel → Project Settings → Environments → Production):
+
+```text
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+SESSION_SECRET="string-acak-minimal-32-karakter"
+WEB_ORIGIN="https://balipondokspaubud.vercel.app"
+APP_URL="https://balipondokspaubud.vercel.app"
+```
+
+- Jangan set `API_URL` di Vercel bila memakai API bawaan same-origin.
+- `NEXT_PUBLIC_DEMO_MODE` tidak perlu diisi manual di Vercel; nilainya mengikuti
+  ada/tidaknya `DATABASE_URL` saat build.
+- `ADMIN_EMAIL` dan `ADMIN_PASSWORD` hanya dibutuhkan saat menjalankan
+  `npm run db:seed:production` dari lokal, tidak perlu disimpan permanen di Vercel.
+- Setelah mengubah Environment Variables, lakukan **Redeploy** agar perubahan
+  terbaca oleh deployment baru.
 
 ## Perintah
 
@@ -284,9 +353,19 @@ NEXT_PUBLIC_DEMO_MODE="true"
 | `npm run build` | Build produksi Next.js |
 | `npm run db:start` / `db:stop` / `db:status` | Kelola PostgreSQL portable |
 | `npm run db:push` | Sinkronkan skema Prisma |
-| `npm run db:seed` | Reset & isi data demo |
+| `npm run db:seed` | Reset & isi data demo (lokal) |
+| `npm run db:seed:production` | Bootstrap produksi tanpa data demo (butuh `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) |
 | `npm run db:studio` | Prisma Studio |
+| `.\scripts\check-deploy.ps1 -WebUrl "https://balipondokspaubud.vercel.app"` | Cek health API dan tampilan live |
 
 ## Pengujian
 
 Ringkasan pengujian manual dan otomatis ada di [`docs/TESTING.md`](docs/TESTING.md), analisis PRD dan keputusan implementasi di [`docs/PRD-ANALYSIS.md`](docs/PRD-ANALYSIS.md). Screenshot ada di `docs/*.png`.
+
+Verifikasi deployment live dapat dijalankan dengan:
+
+```powershell
+.\scripts\check-deploy.ps1 -WebUrl "https://balipondokspaubud.vercel.app"
+```
+
+Script memeriksa `/api/health`, halaman `/masuk`, dan memberi peringatan bila mode demo masih aktif di build produksi.
