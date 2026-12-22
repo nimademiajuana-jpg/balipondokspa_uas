@@ -11,16 +11,21 @@ export type SessionUser = {
 
 const COOKIE_NAME = "bps_session";
 const DEV_FALLBACK_SECRET = "dev-only-insecure-secret-please-change";
-const sessionSecret = process.env.SESSION_SECRET?.trim();
-if (!sessionSecret && process.env.NODE_ENV === "production") {
-  throw new Error(
-    "SESSION_SECRET wajib diisi di production (minimal 32 karakter acak). Aplikasi berhenti agar sesi tidak memakai secret default.",
-  );
+
+function getSessionSecret() {
+  const sessionSecret = process.env.SESSION_SECRET?.trim();
+  if (process.env.NODE_ENV === "production") {
+    if (!sessionSecret) {
+      throw new Error(
+        "SESSION_SECRET wajib diisi di production (minimal 32 karakter acak). Aplikasi berhenti agar sesi tidak memakai secret default.",
+      );
+    }
+    if (sessionSecret === DEV_FALLBACK_SECRET) {
+      throw new Error("SESSION_SECRET masih memakai nilai default. Ganti dengan secret acak sebelum production.");
+    }
+  }
+  return new TextEncoder().encode(sessionSecret ?? DEV_FALLBACK_SECRET);
 }
-if (sessionSecret === DEV_FALLBACK_SECRET && process.env.NODE_ENV === "production") {
-  throw new Error("SESSION_SECRET masih memakai nilai default. Ganti dengan secret acak sebelum production.");
-}
-const secret = new TextEncoder().encode(sessionSecret ?? DEV_FALLBACK_SECRET);
 
 export async function createSessionToken(user: SessionUser): Promise<string> {
   return new SignJWT({ email: user.email, name: user.name, role: user.role })
@@ -28,12 +33,12 @@ export async function createSessionToken(user: SessionUser): Promise<string> {
     .setSubject(user.id)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(secret);
+    .sign(getSessionSecret());
 }
 
 export async function readSessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getSessionSecret());
     if (!payload.sub || typeof payload.role !== "string") return null;
     return {
       id: payload.sub,

@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { AuthUser, Reservation, Service, Settings } from "./types";
 import type { Lang } from "./i18n";
 import { getApiBaseUrl } from "./api-config";
@@ -25,11 +25,25 @@ class ApiUnavailableError extends Error {
 // Keeps layouts from crashing when the API is unreachable. The value is
 // intentionally conservative in production: without API_URL every request
 // would hit localhost and fail with ECONNREFUSED.
-let apiReachable = isDemoMode() || API_URL !== null;
+let apiReachable = isDemoMode() || API_URL !== null || Boolean(process.env.DATABASE_URL?.trim());
 let unavailableLogged = false;
 
 export function isApiReachable() {
   return apiReachable;
+}
+
+async function resolveApiBaseUrl(): Promise<string | null> {
+  if (API_URL) return API_URL;
+
+  // API bawaan (route handler /api/[...path]) dipanggil lewat origin request
+  // saat ini karena fetch di server component membutuhkan URL absolut.
+  const store = await headers();
+  const host = (store.get("x-forwarded-host") ?? store.get("host") ?? "").split(",")[0]?.trim();
+  if (!host) return null;
+  const proto =
+    store.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
+    (/^(localhost|127\.)/i.test(host) ? "http" : "https");
+  return `${proto}://${host}`;
 }
 
 function markUnavailable(error: unknown) {
@@ -63,7 +77,8 @@ async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiUnavailableError("Server API tidak dipakai dalam mode demo.");
   }
 
-  if (!API_URL) {
+  const baseUrl = await resolveApiBaseUrl();
+  if (!baseUrl) {
     const error = new ApiUnavailableError("API_URL belum dikonfigurasi.");
     markUnavailable(error);
     throw error;
@@ -72,7 +87,7 @@ async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const cookieStore = await cookies();
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       ...init,
       headers: {
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
@@ -80,7 +95,7 @@ async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
         ...(init?.headers ?? {}),
       },
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {
     markUnavailable(error);

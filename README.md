@@ -51,7 +51,11 @@ docs/         Analisis, laporan pengujian, screenshot
 .runtime/     PostgreSQL portable + data lokal (tidak untuk git)
 ```
 
-Next.js meneruskan `/api/*` ke Express melalui rewrite, sehingga cookie sesi tetap same-origin di browser.
+Next.js memanggil `/api/*` lewat route handler bawaan
+(`apps/web/src/app/api/[...path]/route.ts`), yang meneruskan request ke Express
+lokal/external (sesuai `API_URL`) atau menjalankan Express langsung di dalam
+fungsi serverless Vercel saat `API_URL` kosong. Dengan begitu cookie sesi tetap
+same-origin di browser.
 
 ## Menjalankan secara lokal (Windows)
 
@@ -91,9 +95,17 @@ Ekstrak isinya ke `.runtime/pgsql` (sehingga ada `.runtime/pgsql/bin/pg_ctl.exe`
 
 Hentikan database: `npm run db:stop`. Cek status: `npm run db:status`.
 
-## Deploy (Railway: web + api + PostgreSQL)
+## Deploy
 
-Panduan lengkap: **[`docs/DEPLOY-RAILWAY.md`](docs/DEPLOY-RAILWAY.md)**.
+Panduan gratis tanpa kartu (satu project, tanpa Railway/Render):
+**[`docs/DEPLOY-VERCEL-NEON.md`](docs/DEPLOY-VERCEL-NEON.md)** — Vercel +
+PostgreSQL Neon/Supabase. Isi `DATABASE_URL`, `SESSION_SECRET`, `WEB_ORIGIN`,
+`APP_URL` di Vercel; token `/api/*` dilayani route handler
+`apps/web/src/app/api/[...path]/route.ts`.
+
+Panduan lama (service API terpisah di Railway/Render):
+**[`docs/DEPLOY-VERCEL-RAILWAY.md`](docs/DEPLOY-VERCEL-RAILWAY.md)** dan
+**[`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md)**.
 
 Ringkasan:
 - `Dockerfile.api` (Express, privat) dan `Dockerfile.web` (Next.js, publik).

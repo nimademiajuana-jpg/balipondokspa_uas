@@ -1,13 +1,17 @@
 param(
-  [Parameter(Mandatory = $true)]
   [string]$ApiUrl,
 
   [string]$WebUrl = "https://balipondokspaubud.vercel.app"
 )
 
 $ErrorActionPreference = "Stop"
-$ApiUrl = $ApiUrl.TrimEnd("/")
 $WebUrl = $WebUrl.TrimEnd("/")
+if ([string]::IsNullOrWhiteSpace($ApiUrl)) {
+  # Default: API berjalan di origin yang sama dengan web (route handler Vercel).
+  $ApiUrl = $WebUrl
+} else {
+  $ApiUrl = $ApiUrl.TrimEnd("/")
+}
 
 $failed = $false
 
@@ -48,7 +52,7 @@ try {
   }
 
   if ($login.Content -match "Mode demo") {
-    Warn "Frontend masih MODE DEMO. Set API_URL di Vercel lalu redeploy."
+    Warn "Frontend masih MODE DEMO. Set DATABASE_URL (dan hapus API_URL) di Vercel lalu redeploy."
   } else {
     Pass "Frontend tidak menampilkan banner mode demo."
   }
@@ -57,16 +61,16 @@ try {
 }
 
 Write-Host ""
-Write-Host "Memeriksa proxy /api dari Vercel ke Railway" -ForegroundColor Cyan
+Write-Host "Memeriksa proxy /api dari Vercel" -ForegroundColor Cyan
 try {
   $proxy = Invoke-RestMethod -Uri "$WebUrl/api/health" -TimeoutSec 30
   if ($proxy.ok -eq $true -and $proxy.database -eq "up") {
-    Pass "Rewrite Vercel -> Railway berfungsi."
+    Pass "Route API di domain web berfungsi dan database terhubung."
   } else {
     Fail "Proxy /api merespons, tetapi health tidak valid: $($proxy | ConvertTo-Json -Compress)"
   }
 } catch {
-  Fail "Proxy /api gagal. Pastikan API_URL di Vercel benar lalu redeploy. $($_.Exception.Message)"
+  Fail "Proxy /api gagal. Pastikan DATABASE_URL di Vercel benar lalu redeploy. $($_.Exception.Message)"
 }
 
 Write-Host ""

@@ -1,5 +1,5 @@
 /**
- * Mode demo aktif ketika aplikasi tidak memiliki API_URL.
+ * Mode demo aktif ketika aplikasi tidak memiliki API maupun database.
  * Nilainya di-inline saat build oleh next.config.ts.
  */
 export function isDemoMode() {
